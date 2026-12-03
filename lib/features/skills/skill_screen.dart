@@ -12,6 +12,9 @@ import '../../engine/bonuses.dart';
 import '../../engine/runners.dart';
 import '../../engine/state/player_state.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/scene_map.dart';
+import '../skin/skin.dart';
+import '../skin/stages.dart';
 
 /// One skill: header, specialisations, and its actions or blueprints by tier.
 class SkillScreen extends ConsumerStatefulWidget {
@@ -38,113 +41,126 @@ class _SkillScreenState extends ConsumerState<SkillScreen> {
         .fold<int>(1, (a, w) => math.max(a, w.tier));
     final tier = _tier ?? maxTier;
     final shown = works.where((w) => w.tier == tier).toList();
-    final t = Theme.of(context).textTheme;
-    final p = palette(context);
+    final scene = kSkillScene[skill.id] ?? 'market';
+    final running = state.slots
+        .where((s) => s.isActive && works.any((w) => w.id == s.targetId))
+        .toList();
+    final tick = state.counter('itemsGathered') + state.counter('itemsCrafted');
+    final runningWork = running.isEmpty
+        ? null
+        : works.firstWhere((w) => w.id == running.first.targetId);
 
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
+            padding: const EdgeInsets.fromLTRB(10, 10, 10, 0),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Row(
-                  children: [
-                    BakedIcon(
-                      'skill_${skill.id.substring(6)}',
-                      size: 64,
-                      label: skill.name,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(skill.name, style: t.headlineSmall),
-                          Text(
-                            'Level $level · ${formatQty(xp)} XP',
-                            style: t.bodySmall,
-                          ),
-                          const SizedBox(height: 6),
-                          ProgressRail(value: progressToNext(xp), height: 8),
-                        ],
-                      ),
-                    ),
-                  ],
+                ActivityStage(
+                  scene: scene,
+                  title: '${skill.name} · Lv $level',
+                  subtitle: runningWork == null
+                      ? sceneTitle(scene)
+                      : 'Working: ${content.item(runningWork.output.itemId).name}',
+                  progress: progressToNext(xp),
+                  gainIcon: runningWork == null
+                      ? null
+                      : content.item(runningWork.output.itemId).iconKey,
+                  tick: tick,
+                  height: 230,
                 ),
-                const SizedBox(height: 10),
-                Narrative(skill.description),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: [
-                    for (final s in skill.specializations)
-                      Tooltip(
-                        message: s.description,
-                        child: Chip(
-                          visualDensity: VisualDensity.compact,
-                          avatar: Icon(
-                            level >= s.unlockLevel
-                                ? Icons.verified_rounded
-                                : Icons.lock_outline_rounded,
-                            size: 16,
-                            color: level >= s.unlockLevel
-                                ? p.success
-                                : p.inkSoft,
-                          ),
-                          label: Text(
-                            '${s.name} · Lv ${s.unlockLevel}',
-                            style: t.labelMedium,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-                const BrassRule(label: 'Tier'),
-                SizedBox(
-                  height: 36,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (var i = 1; i <= kTiers; i++)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: ChoiceChip(
-                            visualDensity: VisualDensity.compact,
-                            label: Text('T$i'),
-                            selected: i == tier,
-                            onSelected: works.any((w) => w.tier == i)
-                                ? (_) => setState(() => _tier = i)
-                                : null,
-                          ),
-                        ),
-                    ],
+                const SizedBox(height: 6),
+                SkinNote(
+                  child: Narrative(
+                    skill.description,
+                    style: skinBody(context, size: 13.5, color: kInk),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 6),
+                Row(
+                  children: [
+                    for (final s in skill.specializations)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2),
+                          child: Tooltip(
+                            message: s.description,
+                            child: SkinNote(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 8,
+                              ),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    level >= s.unlockLevel
+                                        ? Icons.verified_rounded
+                                        : Icons.lock_outline_rounded,
+                                    size: 18,
+                                    color: level >= s.unlockLevel
+                                        ? palette(context).success
+                                        : kInkSoft,
+                                  ),
+                                  Text(
+                                    s.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.center,
+                                    style: skinBody(
+                                      context,
+                                      size: 11.5,
+                                      color: kInk,
+                                      weight: FontWeight.w800,
+                                    ),
+                                  ),
+                                  Text(
+                                    'Lv ${s.unlockLevel}',
+                                    style: skinBody(context, size: 10.5),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const Ornament(label: 'Tier'),
               ],
             ),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: SkinTabs(
+            labels: [for (var i = 1; i <= kTiers; i++) 'T$i'],
+            selected: tier - 1,
+            enabled: [
+              for (var i = 1; i <= kTiers; i++) works.any((w) => w.tier == i),
+            ],
+            onSelect: (i) => setState(() => _tier = i + 1),
           ),
         ),
         if (works.isEmpty)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.all(18),
-              child: Narrative(
-                '${skill.name} grows through the systems it runs: networks, trade, research and command. '
-                'Its work is managed from those screens as they are discovered.',
+              padding: const EdgeInsets.all(14),
+              child: SkinPanel(
+                child: Narrative(
+                  '${skill.name} grows through the systems it runs: networks, trade, research and command. '
+                  'Its work is managed from those screens as they are discovered.',
+                ),
               ),
             ),
           )
         else
-          SliverList.separated(
-            itemCount: shown.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 8),
-            itemBuilder: (_, i) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: _WorkTile(
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(10, 8, 10, 20),
+            sliver: SliverList.separated(
+              itemCount: shown.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 6),
+              itemBuilder: (_, i) => _WorkTile(
                 work: shown[i],
                 level: level,
                 state: state,
@@ -152,7 +168,6 @@ class _SkillScreenState extends ConsumerState<SkillScreen> {
               ),
             ),
           ),
-        const SliverToBoxAdapter(child: SizedBox(height: 24)),
       ],
     );
   }
@@ -220,7 +235,6 @@ class _WorkTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final p = palette(context);
-    final t = Theme.of(context).textTheme;
     final out = content.item(work.output.itemId);
     final locked = level < work.level;
     final realmLocked =
@@ -241,74 +255,93 @@ class _WorkTile extends ConsumerWidget {
     final running = state.slots
         .where((s) => s.isActive && s.targetId == work.id)
         .isNotEmpty;
-    return LedgerCard(
-      highlight: running,
+    final blocked = locked || realmLocked;
+    return SkinPanel(
+      glow: running,
+      padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
       child: Opacity(
-        opacity: locked || realmLocked ? .55 : 1,
+        opacity: blocked ? .6 : 1,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                BakedIcon(out.iconKey, size: 52, label: out.name),
+                IconWell(
+                  out.iconKey,
+                  size: 64,
+                  label: out.name,
+                  badge: work.output.qty > 1 ? '×${work.output.qty}' : null,
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        work.output.qty > 1
-                            ? '${out.name} ×${work.output.qty}'
-                            : out.name,
-                        style: t.titleSmall,
+                        out.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: skinTitle(context, size: 18),
                       ),
+                      const SizedBox(height: 2),
                       Text(
                         locked
                             ? 'Requires level ${work.level}'
                             : realmLocked
                             ? 'Found only in ${content.realms.firstWhere((r) => r.id == work.realmId).name}'
-                            : '${formatDuration(dur)} · ${work.xp} XP · mastery $mastery · owned ${formatQty(state.qty(out.id))}',
-                        style: t.bodySmall!.copyWith(
-                          color: locked || realmLocked ? p.danger : null,
+                            : '${formatDuration(dur)} · ${work.xp} XP · mastery $mastery',
+                        style: skinBody(
+                          context,
+                          size: 12.5,
+                          color: blocked ? p.danger : null,
+                          weight: FontWeight.w700,
                         ),
+                      ),
+                      Text(
+                        'Owned ${formatQty(state.qty(out.id))}',
+                        style: skinBody(context, size: 12),
                       ),
                     ],
                   ),
                 ),
-                if (!locked && !realmLocked)
+                if (!blocked)
                   running
-                      ? Icon(Icons.autorenew_rounded, color: p.verdigris)
-                      : FilledButton(
+                      ? Icon(
+                          Icons.autorenew_rounded,
+                          color: p.verdigris,
+                          size: 30,
+                        )
+                      : SkinButton(
+                          label: 'Assign',
                           onPressed: () => _assign(context, ref),
-                          style: FilledButton.styleFrom(
-                            minimumSize: const Size(64, 38),
-                            padding: const EdgeInsets.symmetric(horizontal: 12),
-                          ),
-                          child: const Text('Assign'),
+                          height: 42,
                         ),
               ],
             ),
             if (work.inputs.isNotEmpty) ...[
               const SizedBox(height: 8),
               Wrap(
-                spacing: 10,
-                runSpacing: 4,
+                spacing: 12,
+                runSpacing: 6,
                 children: [
                   for (final i in work.inputs)
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        BakedIcon(
+                        IconWell(
                           content.item(i.itemId).iconKey,
-                          size: 22,
+                          size: 34,
                           label: content.item(i.itemId).name,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           '${formatQty(state.qty(i.itemId))}/${i.qty}',
-                          style: t.labelMedium!.copyWith(
+                          style: skinBody(
+                            context,
+                            size: 13,
+                            weight: FontWeight.w800,
                             color: state.qty(i.itemId) >= i.qty
-                                ? p.ink
+                                ? kInk
                                 : p.danger,
                           ),
                         ),

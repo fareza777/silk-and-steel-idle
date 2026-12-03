@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 enum SectionKind {
   desk,
+  skills,
   skill,
   bank,
   force,

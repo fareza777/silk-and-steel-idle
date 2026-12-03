@@ -7,7 +7,9 @@ import '../../data/content/game_content.dart';
 import '../../data/content/models/defs.dart';
 import '../../engine/combat/zone_runner.dart';
 import '../../engine/state/player_state.dart';
+import '../../engine/combat/force_state.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/stages.dart';
 
 /// The continental & maritime atlas: realms, then their zones.
 class AtlasScreen extends ConsumerStatefulWidget {
@@ -126,9 +128,30 @@ class _RealmView extends ConsumerWidget {
     final r = content.realms.firstWhere((x) => x.id == realmId);
     final zones = content.zones.where((z) => z.realmId == realmId).toList();
     final t = Theme.of(context).textTheme;
+    final fighting = s.slots
+        .where(
+          (x) =>
+              x.isActive &&
+              x.kind == ActivityKind.combat &&
+              zones.any((z) => z.id == x.targetId),
+        )
+        .toList();
+    final fz = fighting.isEmpty ? null : content.zone(fighting.first.targetId!);
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
       children: [
+        if (fz != null)
+          BattleStage(
+            sea: r.isMaritime,
+            title: fz.name,
+            subtitle: '${fz.type.label} · level ${fz.level}',
+            players: [for (final u in s.force.units.take(4)) u.role.iconKey],
+            enemies: [
+              for (final id in [...fz.enemyIds.take(2), ...fz.bossIds.take(1)])
+                content.enemy(id).iconKey,
+            ],
+            progress: (fighting.first.progressMs / 30000).clamp(0.0, 1.0),
+          ),
         Row(
           children: [
             IconButton(

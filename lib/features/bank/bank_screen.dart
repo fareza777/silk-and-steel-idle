@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/game_controller.dart';
 import '../../data/content/models/defs.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/skin.dart';
 
 /// The guild bank: every owned item, filterable by category, sold at spot value.
 class BankScreen extends ConsumerStatefulWidget {
@@ -49,17 +50,16 @@ class _BankScreenState extends ConsumerState<BankScreen> {
             ],
           ),
         ),
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            children: [
-              _chip('All', null),
-              for (final c in ItemCategory.values) _chip(_label(c), c),
-            ],
+        SkinTabs(
+          labels: ['All', for (final c in ItemCategory.values) _label(c)],
+          selected: _filter == null
+              ? 0
+              : ItemCategory.values.indexOf(_filter!) + 1,
+          onSelect: (i) => setState(
+            () => _filter = i == 0 ? null : ItemCategory.values[i - 1],
           ),
         ),
+        const SizedBox(height: 6),
         Expanded(
           child: items.isEmpty
               ? const Center(
@@ -73,33 +73,20 @@ class _BankScreenState extends ConsumerState<BankScreen> {
               : GridView.builder(
                   padding: const EdgeInsets.fromLTRB(12, 4, 12, 20),
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 84,
+                    maxCrossAxisExtent: 86,
                     mainAxisSpacing: 8,
                     crossAxisSpacing: 8,
-                    childAspectRatio: .82,
                   ),
                   itemCount: items.length,
                   itemBuilder: (_, i) {
                     final (item, qty) = items[i];
-                    return LedgerCard(
-                      padding: const EdgeInsets.all(4),
+                    return GestureDetector(
                       onTap: () => _detail(item, qty),
-                      child: Column(
-                        children: [
-                          Expanded(
-                            child: BakedIcon(
-                              item.iconKey,
-                              size: 60,
-                              label: item.name,
-                            ),
-                          ),
-                          Text(
-                            formatQty(qty),
-                            style: t.labelMedium!.copyWith(
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
+                      child: IconWell(
+                        item.iconKey,
+                        size: 84,
+                        label: item.name,
+                        badge: formatQty(qty),
                       ),
                     );
                   },
@@ -108,16 +95,6 @@ class _BankScreenState extends ConsumerState<BankScreen> {
       ],
     );
   }
-
-  Widget _chip(String label, ItemCategory? c) => Padding(
-    padding: const EdgeInsets.only(right: 6),
-    child: ChoiceChip(
-      visualDensity: VisualDensity.compact,
-      label: Text(label),
-      selected: _filter == c,
-      onSelected: (_) => setState(() => _filter = c),
-    ),
-  );
 
   String _label(ItemCategory c) => switch (c) {
     ItemCategory.raw => 'Raw',

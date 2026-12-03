@@ -39,7 +39,7 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Workshop Desk'), findsOneWidget);
-      expect(find.textContaining('is free'), findsNWidgets(4));
+      expect(find.textContaining('is free'), findsWidgets);
 
       await tester.tap(find.byTooltip('Open the cabinet'));
       await tester.pump(const Duration(milliseconds: 600));

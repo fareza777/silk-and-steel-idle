@@ -9,6 +9,7 @@ import '../../engine/combat/force_ops.dart';
 import '../../engine/combat/force_state.dart';
 import '../../engine/meta/progression.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/stages.dart';
 
 class ForceScreen extends ConsumerWidget {
   const ForceScreen({super.key});
@@ -23,6 +24,16 @@ class ForceScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
       children: [
+        BattleStage(
+          sea: false,
+          title: 'Your Expedition Force',
+          subtitle: 'Drilling on the field',
+          players: [for (final u in s.force.units.take(4)) u.role.iconKey],
+          enemies: const ['player_siege'],
+          progress: .35,
+          height: 210,
+        ),
+        const SizedBox(height: 6),
         Text(
           '${s.force.units.length} of $cap units · Grand Command ${levelForXp(s.xpOf('skill.grand_command'))}',
           style: t.titleSmall,

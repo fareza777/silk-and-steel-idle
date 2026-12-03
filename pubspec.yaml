@@ -73,6 +73,8 @@ flutter:
     - assets/brand/
     - assets/icons/
     - assets/audio/
+    - assets/ui/
+    - assets/scenes/
   fonts:
     - family: CormorantGaramond
       fonts:

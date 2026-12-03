@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/palettes.dart';
+import '../skin/skin.dart';
 
 CabinetPalette palette(BuildContext context) =>
     Theme.of(context).extension<CabinetPalette>()!;
@@ -52,7 +53,7 @@ class BakedIcon extends StatelessWidget {
   }
 }
 
-/// Recessed ledger panel with a hairline border.
+/// A baked parchment note (light themes) or leather panel (dark theme).
 class LedgerCard extends StatelessWidget {
   const LedgerCard({
     super.key,
@@ -67,74 +68,24 @@ class LedgerCard extends StatelessWidget {
   final bool highlight;
 
   @override
-  Widget build(BuildContext context) {
-    final p = palette(context);
-    return Material(
-      color: p.paperDeep,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: BorderSide(
-          color: highlight ? p.brass : p.paperEdge,
-          width: highlight ? 1.6 : 1,
-        ),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(padding: padding, child: child),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => SkinPanel(
+    padding: padding + const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+    onTap: onTap,
+    glow: highlight,
+    child: child,
+  );
 }
 
-/// Double brass rule used between ledger sections.
+/// Baked brass ornament between sections.
 class BrassRule extends StatelessWidget {
   const BrassRule({super.key, this.label});
   final String? label;
 
   @override
-  Widget build(BuildContext context) {
-    final p = palette(context);
-    final line = Expanded(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(height: 1, color: p.brass),
-          const SizedBox(height: 2),
-          Container(height: 0.6, color: p.brass.withValues(alpha: .6)),
-        ],
-      ),
-    );
-    if (label == null) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(children: [line]),
-      );
-    }
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      child: Row(
-        children: [
-          line,
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            child: Text(
-              label!.toUpperCase(),
-              style: Theme.of(context).textTheme.labelSmall!.copyWith(
-                letterSpacing: 1.6,
-                color: p.brassText,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          line,
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => Ornament(label: label);
 }
 
-/// Brass progress rail.
+/// Baked gold progress tube.
 class ProgressRail extends StatelessWidget {
   const ProgressRail({
     super.key,
@@ -147,32 +98,11 @@ class ProgressRail extends StatelessWidget {
   final Color? color;
 
   @override
-  Widget build(BuildContext context) {
-    final p = palette(context);
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: p.paperEdge.withValues(alpha: .35),
-        borderRadius: BorderRadius.circular(height),
-        border: Border.all(color: p.brassDeep.withValues(alpha: .5), width: .6),
-      ),
-      child: FractionallySizedBox(
-        alignment: Alignment.centerLeft,
-        widthFactor: value.clamp(0.0, 1.0),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(height),
-            gradient: LinearGradient(
-              colors: [
-                color ?? p.brass,
-                Color.lerp(color ?? p.brass, Colors.white, .25)!,
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ProgressTube(
+    value: value,
+    height: (height * 2.2).clamp(10, 22),
+    color: color,
+  );
 }
 
 String formatQty(int n) {

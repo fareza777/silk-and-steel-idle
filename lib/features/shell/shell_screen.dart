@@ -18,7 +18,10 @@ import '../settings/settings_screen.dart';
 import '../skills/skill_screen.dart';
 import 'banner_slot.dart';
 import 'cabinet_drawer.dart';
-import 'ledger_bar.dart';
+import '../skills/skills_hub_screen.dart';
+import '../skin/skin.dart';
+import 'bottom_nav.dart';
+import 'top_beam.dart';
 import 'navigation.dart';
 import 'offline_report_dialog.dart';
 
@@ -97,6 +100,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     final content = ref.watch(contentProvider);
     final (title, body) = switch (section.kind) {
       SectionKind.desk => ('Workshop Desk', const DeskScreen() as Widget),
+      SectionKind.skills => ('Skills', const SkillsHubScreen()),
       SectionKind.skill => (
         content.skill(section.skillId!).name,
         SkillScreen(key: ValueKey(section.skillId), skillId: section.skillId!),
@@ -123,13 +127,27 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         }
       },
       child: Scaffold(
-        appBar: LedgerBar(title: title),
+        backgroundColor: const Color(0xFF1A0F08),
         drawer: const CabinetDrawer(),
-        body: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          child: KeyedSubtree(key: ValueKey(section), child: body),
+        body: CabinetBackdrop(
+          child: Column(
+            children: [
+              TopBeam(title: title),
+              Expanded(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 240),
+                  child: KeyedSubtree(key: ValueKey(section), child: body),
+                ),
+              ),
+              const BottomNav(),
+              const ColoredBox(color: Color(0xFF120A05), child: BannerSlot()),
+              ColoredBox(
+                color: const Color(0xFF120A05),
+                child: SizedBox(height: MediaQuery.paddingOf(context).bottom),
+              ),
+            ],
+          ),
         ),
-        bottomNavigationBar: const BannerSlot(),
       ),
     );
   }
