@@ -18,78 +18,160 @@ class CabinetDrawer extends ConsumerWidget {
     final content = ref.watch(contentProvider);
     final state = ref.watch(gameProvider.select((g) => g.state));
     final section = ref.watch(sectionProvider);
-    final discovered = (int layer) => layer == 1 || state.flags.contains('layer.$layer');
+    bool discovered(int layer) =>
+        layer == 1 || state.flags.contains('layer.$layer');
     void go(Section s) {
       ref.read(sectionProvider.notifier).go(s);
       Navigator.of(context).pop();
     }
 
     Widget entry(IconData icon, String label, Section s) => ListTile(
-          dense: true,
-          leading: Icon(icon, color: p.brassText),
-          title: Text(label, style: Theme.of(context).textTheme.titleSmall),
-          selected: section == s,
-          selectedTileColor: p.brass.withValues(alpha: .15),
-          onTap: () => go(s),
-        );
+      dense: true,
+      leading: Icon(icon, color: p.brassText),
+      title: Text(label, style: Theme.of(context).textTheme.titleSmall),
+      selected: section == s,
+      selectedTileColor: p.brass.withValues(alpha: .15),
+      onTap: () => go(s),
+    );
 
     return Drawer(
       width: 310,
       child: SafeArea(
-        child: Column(children: [
-          Container(
-            width: double.infinity,
-            color: p.walnut,
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('SILK & STEEL', style: TextStyle(fontFamily: kDisplayFont, fontSize: 26, fontWeight: FontWeight.w700, color: p.brass, letterSpacing: 2)),
-              Text('The Cartographer\'s Cabinet', style: TextStyle(fontFamily: kDisplayFont, fontSize: 15, color: const Color(0xFFF4E9D2).withValues(alpha: .85))),
-            ]),
-          ),
-          Expanded(
-            child: ListView(padding: EdgeInsets.zero, children: [
-              entry(Icons.dashboard_customize_rounded, 'Workshop Desk', const Section(SectionKind.desk)),
-              entry(Icons.inventory_2_rounded, 'Bank & Bazaar', const Section(SectionKind.bank)),
-              for (final pillar in Pillar.values)
-                Theme(
-                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-                  child: ExpansionTile(
-                    key: PageStorageKey(pillar),
-                    initiallyExpanded: section.skillId != null && content.skill(section.skillId!).pillar == pillar,
-                    tilePadding: const EdgeInsets.symmetric(horizontal: 16),
-                    title: Text(pillar.shortLabel.toUpperCase(),
-                        style: Theme.of(context).textTheme.labelMedium!.copyWith(letterSpacing: 1.4, fontWeight: FontWeight.w800, color: p.brassText)),
-                    children: [
-                      for (final s in content.skills.where((s) => s.pillar == pillar))
-                        if (discovered(s.layer))
-                          ListTile(
-                            dense: true,
-                            visualDensity: VisualDensity.compact,
-                            leading: BakedIcon('skill_${s.id.substring(6)}', size: 30, label: s.name),
-                            title: Text(s.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            trailing: Text('${levelForXp(state.xpOf(s.id))}',
-                                style: Theme.of(context).textTheme.titleSmall!.copyWith(color: p.brassText)),
-                            selected: section.skillId == s.id,
-                            selectedTileColor: p.brass.withValues(alpha: .15),
-                            onTap: () => go(Section(SectionKind.skill, s.id)),
-                          )
-                        else
-                          ListTile(
-                            dense: true,
-                            visualDensity: VisualDensity.compact,
-                            leading: Icon(Icons.lock_outline_rounded, color: p.inkSoft, size: 22),
-                            title: Text('Undiscovered', style: TextStyle(color: p.inkSoft, fontStyle: FontStyle.italic)),
-                          ),
-                    ],
+        child: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              color: p.walnut,
+              padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'SILK & STEEL',
+                    style: TextStyle(
+                      fontFamily: kDisplayFont,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w700,
+                      color: p.brass,
+                      letterSpacing: 2,
+                    ),
                   ),
-                ),
-              const BrassRule(),
-              entry(Icons.auto_stories_rounded, 'Compendium', const Section(SectionKind.compendium)),
-              entry(Icons.tune_rounded, 'Settings', const Section(SectionKind.settings)),
-              entry(Icons.info_outline_rounded, 'About', const Section(SectionKind.about)),
-            ]),
-          ),
-        ]),
+                  Text(
+                    'The Cartographer\'s Cabinet',
+                    style: TextStyle(
+                      fontFamily: kDisplayFont,
+                      fontSize: 15,
+                      color: const Color(0xFFF4E9D2).withValues(alpha: .85),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: EdgeInsets.zero,
+                children: [
+                  entry(
+                    Icons.dashboard_customize_rounded,
+                    'Workshop Desk',
+                    const Section(SectionKind.desk),
+                  ),
+                  entry(
+                    Icons.inventory_2_rounded,
+                    'Bank & Bazaar',
+                    const Section(SectionKind.bank),
+                  ),
+                  for (final pillar in Pillar.values)
+                    Theme(
+                      data: Theme.of(
+                        context,
+                      ).copyWith(dividerColor: Colors.transparent),
+                      child: ExpansionTile(
+                        key: PageStorageKey(pillar),
+                        initiallyExpanded:
+                            section.skillId != null &&
+                            content.skill(section.skillId!).pillar == pillar,
+                        tilePadding: const EdgeInsets.symmetric(horizontal: 16),
+                        title: Text(
+                          pillar.shortLabel.toUpperCase(),
+                          style: Theme.of(context).textTheme.labelMedium!
+                              .copyWith(
+                                letterSpacing: 1.4,
+                                fontWeight: FontWeight.w800,
+                                color: p.brassText,
+                              ),
+                        ),
+                        children: [
+                          for (final s in content.skills.where(
+                            (s) => s.pillar == pillar,
+                          ))
+                            if (discovered(s.layer))
+                              ListTile(
+                                dense: true,
+                                visualDensity: VisualDensity.compact,
+                                leading: BakedIcon(
+                                  'skill_${s.id.substring(6)}',
+                                  size: 30,
+                                  label: s.name,
+                                ),
+                                title: Text(
+                                  s.name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                                trailing: Text(
+                                  '${levelForXp(state.xpOf(s.id))}',
+                                  style: Theme.of(context).textTheme.titleSmall!
+                                      .copyWith(color: p.brassText),
+                                ),
+                                selected: section.skillId == s.id,
+                                selectedTileColor: p.brass.withValues(
+                                  alpha: .15,
+                                ),
+                                onTap: () =>
+                                    go(Section(SectionKind.skill, s.id)),
+                              )
+                            else
+                              ListTile(
+                                dense: true,
+                                visualDensity: VisualDensity.compact,
+                                leading: Icon(
+                                  Icons.lock_outline_rounded,
+                                  color: p.inkSoft,
+                                  size: 22,
+                                ),
+                                title: Text(
+                                  'Undiscovered',
+                                  style: TextStyle(
+                                    color: p.inkSoft,
+                                    fontStyle: FontStyle.italic,
+                                  ),
+                                ),
+                              ),
+                        ],
+                      ),
+                    ),
+                  const BrassRule(),
+                  entry(
+                    Icons.auto_stories_rounded,
+                    'Compendium',
+                    const Section(SectionKind.compendium),
+                  ),
+                  entry(
+                    Icons.tune_rounded,
+                    'Settings',
+                    const Section(SectionKind.settings),
+                  ),
+                  entry(
+                    Icons.info_outline_rounded,
+                    'About',
+                    const Section(SectionKind.about),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

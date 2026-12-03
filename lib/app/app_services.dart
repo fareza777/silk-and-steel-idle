@@ -7,9 +7,15 @@ import '../core/settings/settings.dart';
 import '../core/theme/palettes.dart';
 import '../data/db/app_database.dart';
 
-final databaseProvider = Provider<AppDatabase>((ref) => throw UnimplementedError('override in main'));
-final prefsProvider = Provider<SharedPreferences>((ref) => throw UnimplementedError('override in main'));
-final initialSettingsProvider = Provider<AppSettings>((ref) => const AppSettings());
+final databaseProvider = Provider<AppDatabase>(
+  (ref) => throw UnimplementedError('override in main'),
+);
+final prefsProvider = Provider<SharedPreferences>(
+  (ref) => throw UnimplementedError('override in main'),
+);
+final initialSettingsProvider = Provider<AppSettings>(
+  (ref) => const AppSettings(),
+);
 final adsProvider = Provider<AdsService>((ref) => AdsService());
 
 class SettingsController extends Notifier<AppSettings> {
@@ -25,10 +31,16 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setTheme(ThemeChoice c) => update((s) => s.copyWith(theme: c));
 }
 
-final settingsProvider = NotifierProvider<SettingsController, AppSettings>(SettingsController.new);
+final settingsProvider = NotifierProvider<SettingsController, AppSettings>(
+  SettingsController.new,
+);
 
 final iapProvider = Provider<IapService>((ref) {
-  final iap = IapService(onRemoveAdsOwned: () => ref.read(settingsProvider.notifier).update((s) => s.copyWith(adsRemoved: true)));
+  final iap = IapService(
+    onRemoveAdsOwned: () => ref
+        .read(settingsProvider.notifier)
+        .update((s) => s.copyWith(adsRemoved: true)),
+  );
   ref.onDispose(iap.dispose);
   return iap;
 });

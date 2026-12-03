@@ -9,7 +9,11 @@ library;
 const bool kUseTestAds = true;
 
 class AdUnits {
-  const AdUnits({required this.banner, required this.interstitial, required this.rewarded});
+  const AdUnits({
+    required this.banner,
+    required this.interstitial,
+    required this.rewarded,
+  });
   final String banner;
   final String interstitial;
   final String rewarded;

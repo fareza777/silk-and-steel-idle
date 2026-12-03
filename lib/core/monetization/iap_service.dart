@@ -21,7 +21,10 @@ class IapService {
         lastError = 'The Play Store is not available on this device.';
         return;
       }
-      _sub = _iap.purchaseStream.listen(_onPurchases, onError: (Object e) => lastError = '$e');
+      _sub = _iap.purchaseStream.listen(
+        _onPurchases,
+        onError: (Object e) => lastError = '$e',
+      );
       final res = await _iap.queryProductDetails({kRemoveAdsProductId});
       product = res.productDetails.isEmpty ? null : res.productDetails.first;
     } catch (e) {
@@ -39,7 +42,9 @@ class IapService {
       lastError ??= 'Remove Ads is not available right now.';
       return false;
     }
-    return _iap.buyNonConsumable(purchaseParam: PurchaseParam(productDetails: p));
+    return _iap.buyNonConsumable(
+      purchaseParam: PurchaseParam(productDetails: p),
+    );
   }
 
   Future<void> restore() => _iap.restorePurchases();
@@ -47,7 +52,8 @@ class IapService {
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
       if (p.productID == kRemoveAdsProductId &&
-          (p.status == PurchaseStatus.purchased || p.status == PurchaseStatus.restored)) {
+          (p.status == PurchaseStatus.purchased ||
+              p.status == PurchaseStatus.restored)) {
         onRemoveAdsOwned();
       }
       if (p.status == PurchaseStatus.error) lastError = p.error?.message;

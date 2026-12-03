@@ -21,24 +21,31 @@ class AppSettings {
   final bool adsRemoved;
   final bool onboarded;
 
-  AppSettings copyWith({ThemeChoice? theme, bool? sfx, bool? ambience, bool? haptics, bool? adsRemoved, bool? onboarded}) =>
-      AppSettings(
-        theme: theme ?? this.theme,
-        sfx: sfx ?? this.sfx,
-        ambience: ambience ?? this.ambience,
-        haptics: haptics ?? this.haptics,
-        adsRemoved: adsRemoved ?? this.adsRemoved,
-        onboarded: onboarded ?? this.onboarded,
-      );
+  AppSettings copyWith({
+    ThemeChoice? theme,
+    bool? sfx,
+    bool? ambience,
+    bool? haptics,
+    bool? adsRemoved,
+    bool? onboarded,
+  }) => AppSettings(
+    theme: theme ?? this.theme,
+    sfx: sfx ?? this.sfx,
+    ambience: ambience ?? this.ambience,
+    haptics: haptics ?? this.haptics,
+    adsRemoved: adsRemoved ?? this.adsRemoved,
+    onboarded: onboarded ?? this.onboarded,
+  );
 
   static Future<AppSettings> load(SharedPreferences p) async => AppSettings(
-        theme: ThemeChoice.values.asNameMap()[p.getString('theme')] ?? kDefaultTheme,
-        sfx: p.getBool('sfx') ?? true,
-        ambience: p.getBool('ambience') ?? true,
-        haptics: p.getBool('haptics') ?? true,
-        adsRemoved: p.getBool('adsRemoved') ?? false,
-        onboarded: p.getBool('onboarded') ?? false,
-      );
+    theme:
+        ThemeChoice.values.asNameMap()[p.getString('theme')] ?? kDefaultTheme,
+    sfx: p.getBool('sfx') ?? true,
+    ambience: p.getBool('ambience') ?? true,
+    haptics: p.getBool('haptics') ?? true,
+    adsRemoved: p.getBool('adsRemoved') ?? false,
+    onboarded: p.getBool('onboarded') ?? false,
+  );
 
   Future<void> save(SharedPreferences p) async {
     await p.setString('theme', theme.name);

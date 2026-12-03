@@ -68,6 +68,9 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  assets:
+    - assets/brand/
+    - assets/icons/
   fonts:
     - family: CormorantGaramond
       fonts:

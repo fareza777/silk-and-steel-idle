@@ -29,56 +29,80 @@ class LedgerBar extends ConsumerWidget implements PreferredSizeWidget {
         bottom: false,
         child: SizedBox(
           height: 86,
-          child: Column(children: [
-            SizedBox(
-              height: 50,
-              child: Row(children: [
-                Builder(
-                  builder: (c) => IconButton(
-                    tooltip: 'Open the cabinet',
-                    icon: const Icon(Icons.menu_book_rounded, color: ink),
-                    onPressed: () => Scaffold.of(c).openDrawer(),
-                  ),
+          child: Column(
+            children: [
+              SizedBox(
+                height: 50,
+                child: Row(
+                  children: [
+                    Builder(
+                      builder: (c) => IconButton(
+                        tooltip: 'Open the cabinet',
+                        icon: const Icon(Icons.menu_book_rounded, color: ink),
+                        onPressed: () => Scaffold.of(c).openDrawer(),
+                      ),
+                    ),
+                    Expanded(
+                      child: Text(
+                        title,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontFamily: kDisplayFont,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700,
+                          color: ink,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Icon(Icons.toll_rounded, size: 18, color: p.brass),
+                    const SizedBox(width: 4),
+                    Text(
+                      formatQty(s.silver),
+                      style: small.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                  ],
                 ),
-                Expanded(
-                  child: Text(title,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontFamily: kDisplayFont, fontSize: 22, fontWeight: FontWeight.w700, color: ink)),
-                ),
-                const SizedBox(width: 8),
-                Icon(Icons.toll_rounded, size: 18, color: p.brass),
-                const SizedBox(width: 4),
-                Text(formatQty(s.silver), style: small.copyWith(fontSize: 16, fontWeight: FontWeight.w700)),
-                const SizedBox(width: 14),
-              ]),
-            ),
-            Container(height: 1, color: p.brass.withValues(alpha: .7)),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                child: Row(children: [
-                  _Chip(icon: Icons.handyman_rounded, text: '$active / ${s.unlockedSlots} slots', style: small),
-                  const Spacer(),
-                  _Chip(
-                    icon: _seasonIcon(stamp.season),
-                    text: '${stamp.season.label} · day ${stamp.seasonDayIndex + 1}/7',
-                    style: small,
-                  ),
-                ]),
               ),
-            ),
-          ]),
+              Container(height: 1, color: p.brass.withValues(alpha: .7)),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
+                  child: Row(
+                    children: [
+                      _Chip(
+                        icon: Icons.handyman_rounded,
+                        text: '$active / ${s.unlockedSlots} slots',
+                        style: small,
+                      ),
+                      const Spacer(),
+                      _Chip(
+                        icon: _seasonIcon(stamp.season),
+                        text:
+                            '${stamp.season.label} · day ${stamp.seasonDayIndex + 1}/7',
+                        style: small,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   IconData _seasonIcon(Season s) => switch (s) {
-        Season.spring => Icons.local_florist_rounded,
-        Season.summer => Icons.wb_sunny_rounded,
-        Season.autumn => Icons.eco_rounded,
-        Season.winter => Icons.ac_unit_rounded,
-      };
+    Season.spring => Icons.local_florist_rounded,
+    Season.summer => Icons.wb_sunny_rounded,
+    Season.autumn => Icons.eco_rounded,
+    Season.winter => Icons.ac_unit_rounded,
+  };
 }
 
 class _Chip extends StatelessWidget {
@@ -88,9 +112,12 @@ class _Chip extends StatelessWidget {
   final TextStyle style;
 
   @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Icon(icon, size: 15, color: palette(context).brass),
-        const SizedBox(width: 5),
-        Text(text, style: style),
-      ]);
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Icon(icon, size: 15, color: palette(context).brass),
+      const SizedBox(width: 5),
+      Text(text, style: style),
+    ],
+  );
 }

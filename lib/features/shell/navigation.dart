@@ -8,7 +8,8 @@ class Section {
   final String? skillId;
 
   @override
-  bool operator ==(Object other) => other is Section && other.kind == kind && other.skillId == skillId;
+  bool operator ==(Object other) =>
+      other is Section && other.kind == kind && other.skillId == skillId;
   @override
   int get hashCode => Object.hash(kind, skillId);
 }
@@ -19,4 +20,6 @@ class SectionController extends Notifier<Section> {
   void go(Section s) => state = s;
 }
 
-final sectionProvider = NotifierProvider<SectionController, Section>(SectionController.new);
+final sectionProvider = NotifierProvider<SectionController, Section>(
+  SectionController.new,
+);
