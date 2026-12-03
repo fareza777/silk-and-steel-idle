@@ -50,4 +50,8 @@ void main() {
       expect(progressToNext(1 << 62), 1);
     });
   });
+
+  test('progressToNext is clamped for negative xp (review M4)', () {
+    expect(progressToNext(-5), 0);
+  });
 }

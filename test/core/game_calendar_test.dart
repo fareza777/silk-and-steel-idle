@@ -56,7 +56,15 @@ void main() {
     expect(a.weekSeed, isNot(c.weekSeed));
   });
 
-  test('instants before the epoch still produce a valid season', () {
-    expect(Season.values, contains(stampFor(DateTime.utc(2020, 3, 1)).season));
+  test('the day before the epoch is the last day of winter', () {
+    final s = stampFor(DateTime.utc(2026, 1, 4));
+    expect(s.season, Season.winter);
+    expect(s.seasonDayIndex, 6);
+  });
+
+  test('an explicit +07:00 evening resolves to the UTC day', () {
+    // 2026-12-03 20:30 UTC+7 = 13:30 UTC on 2026-12-03; 2026-12-04 03:00 +7 = 20:00 UTC 12-03.
+    final a = stampFor(DateTime.parse('2026-12-04T03:00:00+07:00'));
+    expect(a.dayOfYear, stampFor(DateTime.utc(2026, 12, 3)).dayOfYear);
   });
 }

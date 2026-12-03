@@ -67,3 +67,21 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+if (!hasReleaseKey) {
+    logger.warn(
+        "WARNING: android/key.properties not found. Release APKs are signed with the DEBUG key " +
+            "and cannot be uploaded to Google Play.",
+    )
+}
+
+// A Play upload must never be debug-signed: refuse to build a release bundle without a key.
+tasks.matching { it.name == "bundleRelease" }.configureEach {
+    doFirst {
+        if (!hasReleaseKey) {
+            throw GradleException(
+                "Release AAB needs android/key.properties (see README). Refusing to build a debug-signed bundle.",
+            )
+        }
+    }
+}

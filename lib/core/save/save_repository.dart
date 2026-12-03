@@ -8,6 +8,17 @@ import 'save_codec.dart';
 const int _currentSlot = 0;
 const int _backupSlot = 1;
 
+/// The backup slot is refreshed at most this often, so it stays a genuinely
+/// older copy rather than a 30-second-old twin of the current save.
+const Duration kBackupInterval = Duration(hours: 6);
+
+/// A save read from disk, and whether the backup had to be used.
+class LoadedSave {
+  const LoadedSave(this.data, {required this.fromBackup});
+  final Map<String, Object?> data;
+  final bool fromBackup;
+}
+
 sealed class ImportResult {
   const ImportResult();
 }
@@ -21,8 +32,9 @@ class ImportFailure extends ImportResult {
   final String reason;
 }
 
-/// Reads and writes the player's save. Every write is atomic and keeps the
-/// previous save as a backup.
+/// Reads and writes the player's save. Every write is atomic. A valid older
+/// save is kept in a backup slot, rotated at most every [kBackupInterval],
+/// and a corrupt current save is never rotated into it.
 class SaveRepository {
   SaveRepository(this._db, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
@@ -33,11 +45,16 @@ class SaveRepository {
   Future<void> write(Map<String, Object?> data) =>
       _writeDocument(wrapData(data, _clock()));
 
-  Future<void> _writeDocument(SaveDocument doc) async {
+  Future<void> _writeDocument(
+    SaveDocument doc, {
+    bool forceBackup = false,
+  }) async {
     final encoded = jsonEncode(doc);
     await _db.transaction(() async {
       final current = await _row(_currentSlot);
-      if (current != null) {
+      if (current != null &&
+          _decodes(current) &&
+          (forceBackup || await _backupIsStale())) {
         await _db
             .into(_db.saveSlots)
             .insertOnConflictUpdate(current.copyWith(id: _backupSlot));
@@ -59,17 +76,41 @@ class SaveRepository {
     _db.saveSlots,
   )..where((t) => t.id.equals(id))).getSingleOrNull();
 
-  Future<Map<String, Object?>?> _readSlot(int id) async {
-    final row = await _row(id);
-    if (row == null) return null;
-    return migrateDocument(jsonDecode(row.json))['data']!
-        as Map<String, Object?>;
+  Future<bool> _backupIsStale() async {
+    final backup = await _row(_backupSlot);
+    if (backup == null || !_decodes(backup)) return true;
+    return _clock().difference(backup.updatedAt) >= kBackupInterval;
   }
 
-  /// Current save data, migrated to the latest version, or null if none.
-  Future<Map<String, Object?>?> read() => _readSlot(_currentSlot);
+  static Map<String, Object?>? _tryDecode(SaveSlot row) {
+    try {
+      return migrateDocument(jsonDecode(row.json))['data']!
+          as Map<String, Object?>;
+    } catch (_) {
+      return null;
+    }
+  }
 
-  /// The save before the most recent write, or null.
+  static bool _decodes(SaveSlot row) => _tryDecode(row) != null;
+
+  Future<Map<String, Object?>?> _readSlot(int id) async {
+    final row = await _row(id);
+    return row == null ? null : _tryDecode(row);
+  }
+
+  /// The current save, or the backup if the current one is unreadable.
+  /// Null when there is no usable save at all.
+  Future<LoadedSave?> load() async {
+    final current = await _readSlot(_currentSlot);
+    if (current != null) return LoadedSave(current, fromBackup: false);
+    final backup = await _readSlot(_backupSlot);
+    return backup == null ? null : LoadedSave(backup, fromBackup: true);
+  }
+
+  /// Save data with backup fallback (see [load]).
+  Future<Map<String, Object?>?> read() async => (await load())?.data;
+
+  /// The backup save, or null.
   Future<Map<String, Object?>?> readBackup() => _readSlot(_backupSlot);
 
   /// The current save as a portable JSON document.
@@ -80,6 +121,8 @@ class SaveRepository {
   }
 
   /// Replace the current save with [raw]. Invalid input leaves it untouched.
+  /// The replaced save always goes to the backup slot, so an import can be
+  /// undone.
   Future<ImportResult> importJson(String raw) async {
     final SaveDocument doc;
     try {
@@ -88,8 +131,12 @@ class SaveRepository {
       return const ImportFailure('The file is damaged or not a save file.');
     } on SaveFormatException catch (e) {
       return ImportFailure(e.reason);
+    } catch (_) {
+      return const ImportFailure(
+        'The save could not be upgraded to this version of the game.',
+      );
     }
-    await _writeDocument(doc);
+    await _writeDocument(doc, forceBackup: true);
     return const ImportSuccess();
   }
 }

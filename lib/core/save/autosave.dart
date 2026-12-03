@@ -19,6 +19,7 @@ class Autosaver {
 
   Timer? _timer;
   Future<void>? _inFlight;
+  bool _rerun = false;
 
   static void _defaultOnError(Object error, StackTrace stack) {
     FlutterError.reportError(
@@ -36,13 +37,24 @@ class Autosaver {
     _timer = null;
   }
 
-  /// Save now. If a save is already running, waits for it instead.
+  /// Save now. If a save is already running, one more save runs right after
+  /// it, so the latest state is always captured. Returns when that is done.
   Future<void> flush() {
     final running = _inFlight;
-    if (running != null) return running;
-    final next = _run();
+    if (running != null) {
+      _rerun = true;
+      return running;
+    }
+    final next = _loop();
     _inFlight = next;
     return next.whenComplete(() => _inFlight = null);
+  }
+
+  Future<void> _loop() async {
+    do {
+      _rerun = false;
+      await _run();
+    } while (_rerun);
   }
 
   Future<void> _run() async {

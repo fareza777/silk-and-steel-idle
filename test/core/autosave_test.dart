@@ -74,4 +74,22 @@ void main() {
       saver.stop();
     });
   });
+
+  test('a flush during a running save triggers one more save afterwards (review M1)', () {
+    fakeAsync((clock) {
+      var saves = 0;
+      final saver = Autosaver(
+        save: () async {
+          await Future<void>.delayed(const Duration(seconds: 1));
+          saves++;
+        },
+      );
+      unawaited(saver.flush());
+      clock.elapse(const Duration(milliseconds: 100));
+      unawaited(saver.flush());
+      unawaited(saver.flush());
+      clock.elapse(const Duration(seconds: 5));
+      expect(saves, 2);
+    });
+  });
 }

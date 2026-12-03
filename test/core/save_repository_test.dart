@@ -9,11 +9,15 @@ import 'package:silk_and_steel/data/db/app_database.dart';
 void main() {
   late AppDatabase db;
   late SaveRepository repo;
+  late DateTime now;
 
   setUp(() {
     db = AppDatabase(NativeDatabase.memory());
-    repo = SaveRepository(db);
+    now = DateTime.utc(2026, 12, 3, 12);
+    repo = SaveRepository(db, clock: () => now);
   });
+
+  Future<void> corruptCurrent() => db.customStatement("UPDATE save_slots SET json = '{broken' WHERE id = 0");
   tearDown(() => db.close());
 
   test('read on an empty database is null', () async {
@@ -78,6 +82,63 @@ void main() {
         expect(await repo.read(), {'gold': 5});
       });
     });
+  });
+
+  group('corrupt current save (review C1)', () {
+    test('load falls back to the backup and says so', () async {
+      await repo.write({'gold': 1});
+      await repo.write({'gold': 2});
+      await corruptCurrent();
+      final loaded = await repo.load();
+      expect(loaded!.data, {'gold': 1});
+      expect(loaded.fromBackup, isTrue);
+      expect(await repo.read(), {'gold': 1});
+    });
+
+    test('a corrupt current row is never rotated into the backup', () async {
+      await repo.write({'gold': 1});
+      await repo.write({'gold': 2});
+      await corruptCurrent();
+      // Backup is stale, so a valid current row would rotate now; a corrupt one must not.
+      now = now.add(const Duration(days: 1));
+      await repo.write({'gold': 1});
+      expect(await repo.readBackup(), {'gold': 1});
+      expect(await repo.read(), {'gold': 1});
+    });
+
+    test('load is null when both rows are unusable', () async {
+      await repo.write({'gold': 1});
+      await repo.write({'gold': 2});
+      await db.customStatement("UPDATE save_slots SET json = 'x'");
+      expect(await repo.load(), isNull);
+    });
+  });
+
+  test('backup rotates at most once per backup interval', () async {
+    await repo.write({'gold': 1});
+    await repo.write({'gold': 2});
+    expect(await repo.readBackup(), {'gold': 1});
+    await repo.write({'gold': 3});
+    expect(await repo.readBackup(), {'gold': 1});
+    now = now.add(kBackupInterval);
+    await repo.write({'gold': 4});
+    expect(await repo.readBackup(), {'gold': 3});
+  });
+
+  test('import always backs up the save it replaces', () async {
+    await repo.write({'gold': 1});
+    await repo.write({'gold': 2});
+    final raw = jsonEncode({'format': kSaveFormat, 'version': 1, 'data': {'gold': 50}});
+    expect(await repo.importJson(raw), isA<ImportSuccess>());
+    expect(await repo.read(), {'gold': 50});
+    expect(await repo.readBackup(), {'gold': 2});
+  });
+
+  test('a migration that throws is reported as an import failure (review M2)', () async {
+    await repo.write({'gold': 5});
+    final raw = jsonEncode({'format': kSaveFormat, 'version': 0, 'data': 'not a map'});
+    expect(await repo.importJson(raw), isA<ImportFailure>());
+    expect(await repo.read(), {'gold': 5});
   });
 
   test('a version 0 document migrates to the current version', () {

@@ -52,5 +52,5 @@ double progressToNext(int xp, {int maxLevel = kMaxSkillLevel}) {
   if (level >= maxLevel.clamp(1, kMaxSkillLevel)) return 1;
   final start = _table[level];
   final end = _table[level + 1];
-  return (xp - start) / (end - start);
+  return ((xp - start) / (end - start)).clamp(0.0, 1.0);
 }
