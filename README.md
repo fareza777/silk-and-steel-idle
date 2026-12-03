@@ -7,6 +7,26 @@ A portrait idle RPG for Android by **F7 Developer**: land Silk Road caravans, ma
 - No faces on any figure; no musical audio (SFX and natural ambience only).
 - Fair and halal economy: no gacha, no lootboxes, no chance-based purchases, no interest.
 
+## What is in the game
+- **48 skills** (Lv 1–160, mastery 1–120, 144 specializations) across 7 pillars; 32 open on Day 1.
+- **8,064 items, 2,574 blueprints** (18 tiers × 4 qualities), all generated from an authored lexicon of real materials.
+- **16 realms, 400 settlements, 336 zones** (patrols, gauntlets, sieges, bastion defenses, strongholds) and an **infinite frontier**.
+- **800 enemies** in 7 factions + 64 warlord modules, **32 affixes**, a combat triangle, and **IF/THEN battle orders**.
+- **Expedition force** of 2 → 8 units with **18 gear slots** each and consumable supply bays.
+- **Automated caravans and convoys** (honest spot arbitrage), **650-node Doctrine Web**, **24 Grand Wonders × 25 stages**, **759 achievements**, 42 weekly shifts, daily/weekly contracts, the **Daily Caravan Ledger**.
+- **4 → 20 parallel slots**, deterministic **offline progression** (12 h cap, +2 h rewarded tokens, 24 h max) and five **discovery layers**.
+- **1,158 Blender-baked icons**, a baked emblem and adaptive launcher icon; synthesised SFX and ambience (no music).
+
+## Art pipeline
+```
+dart run tool/export_art_manifest.dart                       # what to render, from the content catalogs
+blender -b -P art/blender/batch.py -- items --size 320 --samples 48
+blender -b -P art/blender/batch.py -- units --size 320 --samples 48
+blender -b -P art/blender/emblem.py -- 1024
+python art/finalize.py                                       # WebP icons, skill medallions, launcher icons
+python art/audio/synth.py                                    # SFX + ambience
+```
+
 ## Tech
 Flutter (Dart) · Riverpod · Drift (SQLite) · google_mobile_ads · in_app_purchase
 
