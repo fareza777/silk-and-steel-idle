@@ -123,7 +123,7 @@ class PlayerState {
   final List<SlotState> slots;
   final int unlockedSlots;
 
-  /// Lifetime counters (itemsGathered, itemsCrafted, kills.<faction>…).
+  /// Lifetime counters (`itemsGathered`, `itemsCrafted`, `kills.<faction>`…).
   final Map<String, int> counters;
 
   /// Discovered systems, claimed achievements and other one-way switches.
@@ -142,10 +142,11 @@ class PlayerState {
     final next = Map<String, int>.of(bank);
     for (final e in delta.entries) {
       final v = (next[e.key] ?? 0) + e.value;
-      if (v < 0)
+      if (v < 0) {
         throw StateError(
           'Not enough ${e.key}: have ${next[e.key] ?? 0}, need ${-e.value}',
         );
+      }
       if (v == 0) {
         next.remove(e.key);
       } else {

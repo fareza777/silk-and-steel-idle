@@ -58,8 +58,9 @@ class BonusTable {
       final key = skillKey(skill);
       final level = levelForXp(s.xpOf(skill.id));
       for (final spec in skill.specializations) {
-        if (level >= spec.unlockLevel)
+        if (level >= spec.unlockLevel) {
           add('${spec.bonusKey}.$key', spec.bonusValue);
+        }
       }
       final pool = s.masteryPool[skill.id] ?? 0;
       if (pool > 0) {
