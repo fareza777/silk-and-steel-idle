@@ -20,10 +20,16 @@ int realmIndexOf(ZoneDef z) => int.parse(z.id.split('.')[1].substring(1));
 /// Can the force fight in [z]? Returns a reason when not.
 String? zoneBlocker(PlayerState s, ZoneDef z, GameContent c) {
   if (isFrontierZone(z.id)) {
-    if (!s.flags.contains('layer.5')) return 'The Uncharted Frontier is revealed at the very end of the charts.';
+    if (!s.flags.contains('layer.5')) {
+      return 'The Uncharted Frontier is revealed at the very end of the charts.';
+    }
     final depth = z.index;
-    if (depth > 1 && s.counter('frontierDepth') < depth - 1) return 'Reach depth ${depth - 1} first.';
-    return combatUnits(s, z, c).isEmpty ? 'No unit in your force can fight here.' : null;
+    if (depth > 1 && s.counter('frontierDepth') < depth - 1) {
+      return 'Reach depth ${depth - 1} first.';
+    }
+    return combatUnits(s, z, c).isEmpty
+        ? 'No unit in your force can fight here.'
+        : null;
   }
   final realm = c.realms.firstWhere((r) => r.id == z.realmId);
   if (!realmOpen(s, realm, c)) return 'This realm is not on your charts yet.';
@@ -310,7 +316,7 @@ SlotOutcome runCombat(PlayerState s, SlotState slot, int dtMs, GameContent c) {
       break;
     }
   }
-  if (silver > 0) counters['silver.combat'] = silver;
+  if (silver > 0) counters['silver.slot'] = silver;
   return SlotOutcome(
     slot: slot.copyWith(
       progressMs: p,

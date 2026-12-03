@@ -5,6 +5,7 @@ import '../data/content/game_content.dart';
 import '../data/content/models/defs.dart';
 import 'bonuses.dart';
 import 'combat/zone_runner.dart';
+import 'trade/networks.dart';
 import 'meta/progression.dart';
 import 'runners.dart';
 import 'state/player_state.dart';
@@ -137,6 +138,8 @@ bool _producedByActiveSlot(
 );
 
 SkillDef _skillOf(SlotState slot, GameContent c) => switch (slot.kind) {
+  ActivityKind.caravan => c.skill('skill.caravan_logistics'),
+  ActivityKind.convoy => c.skill('skill.naval_convoy'),
   ActivityKind.gather => c.skill(c.action(slot.targetId!).skillId),
   ActivityKind.craft => c.skill(c.recipe(slot.targetId!).skillId),
   _ => c.skill('skill.grand_command'),
@@ -144,7 +147,7 @@ SkillDef _skillOf(SlotState slot, GameContent c) => switch (slot.kind) {
 
 PlayerState _apply(PlayerState s, SlotOutcome out, GameContent c) {
   var next = s.addItems(out.items).addCounters(out.counters).withSlot(out.slot);
-  final combatSilver = out.counters['silver.combat'] ?? 0;
+  final combatSilver = out.counters['silver.slot'] ?? 0;
   if (combatSilver > 0) {
     next = next.copyWith(silver: next.silver + combatSilver);
   }
@@ -206,6 +209,20 @@ PlayerState startActivity(
       final why = zoneBlocker(s, z, c);
       if (why != null) throw ArgumentError(why);
       return ('skill.grand_command', 1, null);
+    }(),
+    ActivityKind.caravan || ActivityKind.convoy => () {
+      final r =
+          TradeRoute.decode(targetId) ??
+          (throw ArgumentError('Unknown route.'));
+      final why = routeBlocker(s, r, kind, c);
+      if (why != null) throw ArgumentError(why);
+      return (
+        kind == ActivityKind.convoy
+            ? 'skill.naval_convoy'
+            : 'skill.caravan_logistics',
+        1,
+        null,
+      );
     }(),
     _ => throw ArgumentError('${kind.name} is started from its own screen.'),
   };

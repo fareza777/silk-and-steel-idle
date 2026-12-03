@@ -6,6 +6,7 @@ enum SectionKind {
   bank,
   force,
   atlas,
+  networks,
   ledger,
   achievements,
   doctrine,

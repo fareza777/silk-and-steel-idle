@@ -30,13 +30,25 @@ void main() {
 
   test('supply bays reference stock without taking it', () {
     const bandage = 'item.sup.bandages.t01';
-    final s = equip(PlayerState.fresh(0).addItems({bandage: 30}), 0, GearSlot.supplyBay1, bandage, c);
+    final s = equip(
+      PlayerState.fresh(0).addItems({bandage: 30}),
+      0,
+      GearSlot.supplyBay1,
+      bandage,
+      c,
+    );
     expect(s.qty(bandage), 30);
     expect(s.force.units[0].gear[GearSlot.supplyBay1], bandage);
   });
 
   test('auto-equip picks the best fitting gear for the role', () {
-    final s = autoEquip(PlayerState.fresh(0).addItems({sword: 1, better: 1, 'item.gear.lamellar.t01.std': 1}), 1, c);
+    final s = autoEquip(
+      PlayerState.fresh(
+        0,
+      ).addItems({sword: 1, better: 1, 'item.gear.lamellar.t01.std': 1}),
+      1,
+      c,
+    );
     expect(s.force.units[1].gear[GearSlot.primary], better);
     expect(s.force.units[1].gear[GearSlot.chest], 'item.gear.lamellar.t01.std');
   });

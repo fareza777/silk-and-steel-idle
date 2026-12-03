@@ -87,6 +87,11 @@ class CabinetDrawer extends ConsumerWidget {
                     const Section(SectionKind.atlas),
                   ),
                   entry(
+                    Icons.route_rounded,
+                    'Trade Networks',
+                    const Section(SectionKind.networks),
+                  ),
+                  entry(
                     Icons.shield_rounded,
                     'Expedition Force',
                     const Section(SectionKind.force),

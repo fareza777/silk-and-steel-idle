@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/game_controller.dart';
+import '../../core/theme/palettes.dart';
+import '../../data/content/game_content.dart';
 import '../../data/content/models/defs.dart';
 import '../../engine/combat/zone_runner.dart';
 import '../../engine/state/player_state.dart';
@@ -29,8 +31,36 @@ class _AtlasScreenState extends ConsumerState<AtlasScreen> {
         onBack: () => setState(() => _realm = null),
       );
     }
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+    final frontier = s.flags.contains('layer.5');
+    final depth = s.counter('frontierDepth') + 1;
+    return CustomScrollView(
+      slivers: [
+        if (frontier)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+              child: _ZoneTile(
+                zone: content.zone('zone.frontier.$depth'),
+                state: s,
+              ),
+            ),
+          ),
+        SliverPadding(
+          padding: EdgeInsets.zero,
+          sliver: _realmGrid(context, content, s, t, p),
+        ),
+      ],
+    );
+  }
+
+  Widget _realmGrid(
+    BuildContext context,
+    GameContent content,
+    PlayerState s,
+    TextTheme t,
+    CabinetPalette p,
+  ) {
+    return SliverGrid.builder(
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 8,

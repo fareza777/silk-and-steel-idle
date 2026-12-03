@@ -50,13 +50,14 @@ def _prop(role, m, medic=False):
         return []  # shield + spear handled by pieces.token
     if medic:
         bag = goods.supply("bandages", band)[0]
-        K.group(bag, loc=(0.32, -0.12, 0.12), scale=0.55)
-        satchel = cb.assign(cb.bevel(cb.box("satchel", (0.16, 0.08, 0.14), loc=(-0.2, -0.14, 0.42)), 0.03), B.mat("leather", 3))
-        cross = []
-        return bag + [satchel] + cross
+        K.group(bag, loc=(0.3, -0.3, 0.12), scale=0.8)
+        satchel = cb.assign(cb.bevel(cb.box("satchel", (0.22, 0.1, 0.2), loc=(-0.05, -0.27, 0.36)), 0.04), B.mat("leather", 4))
+        leaf = cb.assign(cb.sphere("herb", 0.05, loc=(-0.05, -0.33, 0.38), scale=(1.4, 0.3, 0.8)),
+                         B.named("herbleaf", lambda: cb.solid("herbleaf", (0.1, 0.3, 0.06), 0.5)))
+        return bag + [satchel, leaf]
     if role == "skirmisher":
         o, _ = arms._blade(band, **arms.BLADES["scimitar"])
-        K.group(o, loc=(0.24, -0.12, 0.3), rot=(0, math.radians(-70), math.radians(15)), scale=0.6)
+        K.group(o, loc=(0.2, -0.3, 0.32), rot=(0, math.radians(-62), math.radians(25)), scale=0.85)
         return o
     if role == "polearm":
         o, _ = arms._hafted(band, head="halberd", length=1.5)
@@ -64,9 +65,9 @@ def _prop(role, m, medic=False):
         return o
     if role == "archer":
         o, _ = arms._bow(band, "composite_bow")
-        o[0].parent.location = (0.26, -0.08, 0.55)
-        o[0].parent.rotation_euler = (math.radians(90), 0, math.radians(-75))
-        o[0].parent.scale = (0.5, 0.5, 0.5)
+        o[0].parent.location = (0.3, -0.22, 0.6)
+        o[0].parent.rotation_euler = (math.radians(90), 0, math.radians(-55))
+        o[0].parent.scale = (0.72, 0.72, 0.72)
         return o
     if role == "cavalry":
         o, _ = arms._hafted(band, head="lance", length=1.8)

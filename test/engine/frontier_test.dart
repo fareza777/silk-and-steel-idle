@@ -14,7 +14,10 @@ void main() {
     expect(z500.level, greaterThan(z1.level));
     final e1 = c.enemy(z1.enemyIds.first);
     final e500 = c.enemy(z500.enemyIds.first);
-    expect(e500.stats[Stat.hitpoints]!, greaterThan(e1.stats[Stat.hitpoints]! * 10));
+    expect(
+      e500.stats[Stat.hitpoints]!,
+      greaterThan(e1.stats[Stat.hitpoints]! * 10),
+    );
     expect(c.enemy(z500.enemyIds.first).name, e500.name);
     expect(frontierZone('zone.frontier.7')!.name, contains('Depth 7'));
   });
@@ -24,6 +27,9 @@ void main() {
     expect(zoneBlocker(PlayerState.fresh(0), z2, c), contains('revealed'));
     final s = PlayerState.fresh(0).copyWith(flags: {'layer.5'});
     expect(zoneBlocker(s, z2, c), contains('depth 1'));
-    expect(zoneBlocker(s.copyWith(counters: {'frontierDepth': 1}), z2, c), isNull);
+    expect(
+      zoneBlocker(s.copyWith(counters: {'frontierDepth': 1}), z2, c),
+      isNull,
+    );
   });
 }

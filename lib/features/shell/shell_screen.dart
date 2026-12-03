@@ -7,6 +7,7 @@ import '../about/about_screen.dart';
 import '../achievements/achievements_screen.dart';
 import '../atlas/atlas_screen.dart';
 import '../force/force_screen.dart';
+import '../networks/networks_screen.dart';
 import '../doctrine/doctrine_screen.dart';
 import '../ledger/ledger_screen.dart';
 import '../wonders/wonders_screen.dart';
@@ -102,6 +103,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       ),
       SectionKind.bank => ('Bank & Bazaar', const BankScreen()),
       SectionKind.force => ('Expedition Force', const ForceScreen()),
+      SectionKind.networks => ('Trade Networks', const NetworksScreen()),
       SectionKind.atlas => ('Atlas', const AtlasScreen()),
       SectionKind.ledger => ('Caravan Ledger', const LedgerScreen()),
       SectionKind.achievements => ('Achievements', const AchievementsScreen()),

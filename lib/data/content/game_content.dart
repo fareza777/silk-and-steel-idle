@@ -86,9 +86,13 @@ class GameContent {
   ItemDef item(String id) =>
       _items[id] ?? (throw ArgumentError.value(id, 'id', 'unknown item'));
   ZoneDef zone(String id) =>
-      _zones[id] ?? frontierZone(id) ?? (throw ArgumentError.value(id, 'id', 'unknown zone'));
+      _zones[id] ??
+      frontierZone(id) ??
+      (throw ArgumentError.value(id, 'id', 'unknown zone'));
   EnemyDef enemy(String id) =>
-      _enemies[id] ?? frontierEnemy(id) ?? (throw ArgumentError.value(id, 'id', 'unknown enemy'));
+      _enemies[id] ??
+      frontierEnemy(id) ??
+      (throw ArgumentError.value(id, 'id', 'unknown enemy'));
   ItemDef? itemOrNull(String id) => _items[id];
 
   /// Every entry, flattened for hashing and the compendium.
