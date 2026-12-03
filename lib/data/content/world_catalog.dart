@@ -240,7 +240,8 @@ const _landKinds = [
 List<RealmDef>? _cache;
 
 /// The 16 realms in progression order with their 400 settlements.
-List<RealmDef> buildRealms() => _cache ??= _build();
+List<RealmDef> buildRealms({bool fresh = false}) =>
+    fresh ? _build() : (_cache ??= _build());
 
 List<RealmDef> _build() {
   final used = <String>{};

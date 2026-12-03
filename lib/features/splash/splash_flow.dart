@@ -40,59 +40,62 @@ class _GameSplashState extends State<GameSplash>
   Widget build(BuildContext context) {
     const brass = Color(0xFFD8A84E);
     const parchment = Color(0xFFF4E9D2);
-    return GestureDetector(
-      onTap: () {
-        _t?.cancel();
-        widget.onDone();
-      },
-      child: Container(
-        decoration: const BoxDecoration(
-          gradient: RadialGradient(
-            radius: 1.1,
-            colors: [Color(0xFF4A2E1A), Color(0xFF1A0F08)],
+    return Material(
+      type: MaterialType.transparency,
+      child: GestureDetector(
+        onTap: () {
+          _t?.cancel();
+          widget.onDone();
+        },
+        child: Container(
+          decoration: const BoxDecoration(
+            gradient: RadialGradient(
+              radius: 1.1,
+              colors: [Color(0xFF4A2E1A), Color(0xFF1A0F08)],
+            ),
           ),
-        ),
-        child: FadeTransition(
-          opacity: CurvedAnimation(
-            parent: _a,
-            curve: const Interval(0, .6, curve: Curves.easeOut),
-          ),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/brand/emblem.webp',
-                  width: 220,
-                  height: 220,
-                  errorBuilder: (_, _, _) => const Icon(
-                    Icons.explore_rounded,
-                    size: 120,
-                    color: brass,
+          child: FadeTransition(
+            opacity: CurvedAnimation(
+              parent: _a,
+              curve: const Interval(0, .6, curve: Curves.easeOut),
+            ),
+            child: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Image.asset(
+                    'assets/brand/emblem.webp',
+                    width: 220,
+                    height: 220,
+                    errorBuilder: (_, _, _) => const Icon(
+                      Icons.explore_rounded,
+                      size: 120,
+                      color: brass,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 18),
-                const Text(
-                  'SILK & STEEL',
-                  style: TextStyle(
-                    fontFamily: kDisplayFont,
-                    fontSize: 40,
-                    fontWeight: FontWeight.w700,
-                    color: brass,
-                    letterSpacing: 6,
+                  const SizedBox(height: 18),
+                  const Text(
+                    'SILK & STEEL',
+                    style: TextStyle(
+                      fontFamily: kDisplayFont,
+                      fontSize: 40,
+                      fontWeight: FontWeight.w700,
+                      color: brass,
+                      letterSpacing: 6,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Grand Caravan & Maritime Empire',
-                  style: TextStyle(
-                    fontFamily: kDisplayFont,
-                    fontSize: 18,
-                    color: parchment.withValues(alpha: .85),
-                    letterSpacing: 1.2,
+                  const SizedBox(height: 6),
+                  Text(
+                    'Grand Caravan & Maritime Empire',
+                    style: TextStyle(
+                      fontFamily: kDisplayFont,
+                      fontSize: 18,
+                      color: parchment.withValues(alpha: .85),
+                      letterSpacing: 1.2,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

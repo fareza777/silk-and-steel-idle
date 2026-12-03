@@ -42,7 +42,8 @@ class ItemCatalog {
 ItemCatalog? _cache;
 
 /// Build (once) the full item, recipe and gathering catalog.
-ItemCatalog buildItemCatalog() => _cache ??= _ItemBuilder().build();
+ItemCatalog buildItemCatalog({bool fresh = false}) =>
+    fresh ? _ItemBuilder().build() : (_cache ??= _ItemBuilder().build());
 
 class _ItemBuilder {
   final items = <ItemDef>[];

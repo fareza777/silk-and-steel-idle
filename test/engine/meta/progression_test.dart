@@ -34,7 +34,7 @@ void main() {
       s = s.copyWith(
         counters: {
           ...s.counters,
-          for (var g = 1; g <= 4; g++) 'clear.zone.r01.gauntlet.$g': 1,
+          for (var g = 1; g <= 4; g++) 'clear.zone.dunes.gauntlet.$g': 1,
         },
       );
       final (next, found) = revealLayers(s, c);
@@ -48,7 +48,7 @@ void main() {
     final s = withLevels({
       'skill.shipbuilding': 30,
       'skill.grand_command': 45,
-    }).copyWith(counters: {'clear.zone.r04.stronghold.1': 1});
+    }).copyWith(counters: {'clear.zone.cedar_highlands.stronghold.1': 1});
     expect(revealLayers(s, c).$2, isEmpty);
   });
 
@@ -76,7 +76,7 @@ void main() {
       final s = PlayerState.fresh(0).copyWith(
         counters: {
           for (var i = 1; i <= 12; i++)
-            'clear.zone.r01.patrol.${i.toString().padLeft(2, '0')}': 1,
+            'clear.zone.dunes.patrol.${i.toString().padLeft(2, '0')}': 1,
         },
       );
       final (_, done) = evaluateAchievements(s, c);

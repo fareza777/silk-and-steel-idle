@@ -74,18 +74,18 @@ bool layerConditionMet(PlayerState s, int layer, GameContent c) =>
         skillLevel(s, 'skill.caravanserai_management') >= 25 &&
             s.counter('crafted.reinforced_wagon') > 0 &&
             [
-              for (var g = 1; g <= 4; g++) 'zone.r01.gauntlet.$g',
+              for (var g = 1; g <= 4; g++) 'zone.dunes.gauntlet.$g',
             ].every((z) => zoneCleared(s, z)),
       3 =>
         skillLevel(s, 'skill.shipbuilding') >= 30 &&
             skillLevel(s, 'skill.grand_command') >= 45 &&
-            zoneCleared(s, 'zone.r04.stronghold.1'),
+            zoneCleared(s, 'zone.cedar_highlands.stronghold.1'),
       4 =>
         strongholdsCleared(s) >= 8 &&
             c.skills.where((k) => skillLevel(s, k.id) >= 65).length >= 12 &&
             s.counter('caravansCompleted') > 0 &&
             s.counter('voyagesCompleted') > 0,
-      5 => zoneCleared(s, 'zone.r16.stronghold.1'),
+      5 => zoneCleared(s, 'zone.deep_ocean.stronghold.1'),
       _ => true,
     };
 
@@ -157,10 +157,10 @@ int _metric(PlayerState s, AchievementCondition cond, GameContent c) {
       if (cond.kind.startsWith('zoneClears.')) {
         final type = cond.kind.substring('zoneClears.'.length);
         final realm = c.realms.firstWhere((r) => r.id == cond.target);
-        final r2 = 'r${realm.index.toString().padLeft(2, '0')}';
+        final key = realm.id.substring(6);
         return s.counters.keys
             .where(
-              (k) => k.startsWith('clear.zone.$r2.$type.') && s.counter(k) > 0,
+              (k) => k.startsWith('clear.zone.$key.$type.') && s.counter(k) > 0,
             )
             .length;
       }

@@ -12,8 +12,14 @@ import 'package:silk_and_steel/data/content/models/defs.dart';
 void main() {
   final c = buildGameContent();
   final familyMeta = <String, FamilySpec>{
-    for (final f in [...kGearFamilies, ...kSupplyFamilies, ...kComponentFamilies, ...kVesselFamilies,
-      ...kStructureFamilies, ...kTradeFamilies])
+    for (final f in [
+      ...kGearFamilies,
+      ...kSupplyFamilies,
+      ...kComponentFamilies,
+      ...kVesselFamilies,
+      ...kStructureFamilies,
+      ...kTradeFamilies,
+    ])
       f.key: f,
   };
   final icons = <String, Map<String, Object?>>{};
@@ -34,16 +40,56 @@ void main() {
   }
   final out = {
     'items': icons.values.toList(),
-    'skills': [for (final s in c.skills) {'key': 'skill_${s.id.substring(6)}', 'pillar': s.pillar.name, 'name': s.name}],
+    'skills': [
+      for (final s in c.skills)
+        {
+          'key': 'skill_${s.id.substring(6)}',
+          'pillar': s.pillar.name,
+          'name': s.name,
+        },
+    ],
     'factions': [for (final f in Faction.values) f.name],
-    'realms': [for (final r in c.realms) {'key': 'realm_${r.id.substring(6)}', 'sea': r.isMaritime, 'name': r.name}],
+    'realms': [
+      for (final r in c.realms)
+        {
+          'key': 'realm_${r.id.substring(6)}',
+          'sea': r.isMaritime,
+          'name': r.name,
+        },
+    ],
     'units': [
       for (final e in {for (final e in c.enemies) e.iconKey: e}.values)
-        {'key': e.iconKey, 'faction': e.faction.name, 'role': e.role.name, 'rank': e.rank.name, 'naval': e.faction.isNaval},
-      for (final role in ['vanguard', 'skirmisher', 'polearm', 'archer', 'medic', 'siege', 'vessel', 'cavalry'])
-        {'key': 'player_$role', 'faction': 'player', 'role': role == 'medic' ? 'archer' : role, 'rank': 'regular', 'naval': role == 'vessel', 'medic': role == 'medic'},
+        {
+          'key': e.iconKey,
+          'faction': e.faction.name,
+          'role': e.role.name,
+          'rank': e.rank.name,
+          'naval': e.faction.isNaval,
+        },
+      for (final role in [
+        'vanguard',
+        'skirmisher',
+        'polearm',
+        'archer',
+        'medic',
+        'siege',
+        'vessel',
+        'cavalry',
+      ])
+        {
+          'key': 'player_$role',
+          'faction': 'player',
+          'role': role == 'medic' ? 'archer' : role,
+          'rank': 'regular',
+          'naval': role == 'vessel',
+          'medic': role == 'medic',
+        },
     ],
   };
-  File('art/manifest.json').writeAsStringSync(const JsonEncoder.withIndent(' ').convert(out));
-  print('items ${icons.length}, skills ${c.skills.length}, unit icons ${(out['units'] as List).length}');
+  File(
+    'art/manifest.json',
+  ).writeAsStringSync(const JsonEncoder.withIndent(' ').convert(out));
+  print(
+    'items ${icons.length}, skills ${c.skills.length}, unit icons ${(out['units'] as List).length}',
+  );
 }

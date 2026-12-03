@@ -532,6 +532,33 @@ def trade(key, band):
             objs.append(cb.assign(t, cer if (k % 2 == 0) else B.mat("ceramic", min(6, band + 1))))
         K.group(objs, rot=(math.radians(-55), 0, math.radians(15)), loc=(0, 0, 0.3))
         return objs, UP
+    if key == "mosaic_panel":
+        frame = cb.bevel(cb.box("frame", (0.7, 0.7, 0.05), loc=(0, 0, 0.025)), 0.01)
+        objs = [cb.assign(frame, B.mat("wood", 3))]
+        gems = [(0.62, 0.05, 0.08), (0.1, 0.2, 0.7), (0.05, 0.55, 0.3), (0.85, 0.6, 0.15)]
+        for k in range(25):
+            x, y = (k % 5 - 2) * 0.12, (k // 5 - 2) * 0.12
+            tile = cb.bevel(cb.box(f"t{k}", (0.1, 0.1, 0.03), loc=(x, y, 0.06)), 0.008)
+            objs.append(cb.assign(tile, cer))
+            if (k + band) % 3 == 0:
+                c = gems[(k + band) % 4]
+                objs.append(cb.assign(cb.sphere(f"g{k}", 0.03, loc=(x, y, 0.08), scale=(1, 1, .5)),
+                                      B.named(f"mgem{c}", lambda c=c: cb.solid(f"mgem{c}", c, 0.05, transmission=0.6, ior=1.7))))
+        K.group(objs, rot=(math.radians(55), 0, math.radians(-18)), loc=(0, 0, 0.32))
+        return objs, UP
+    if key == "inlaid_casket":
+        wood = B.mat("wood", band)
+        box = cb.bevel(cb.box("box", (0.56, 0.38, 0.24), loc=(0, 0, 0.12)), 0.012)
+        lid = cb.bevel(cb.box("lid", (0.58, 0.4, 0.07), loc=(0, 0, 0.275)), 0.02)
+        nacre = B.named("nacre", lambda: cb.solid("nacre", (0.85, 0.82, 0.85), 0.1, metallic=0.4, coat=0.8))
+        objs = [cb.assign(box, wood), cb.assign(lid, wood)]
+        for k in range(7):
+            objs.append(cb.assign(cb.sphere(f"p{k}", 0.022, loc=(-0.21 + k * 0.07, -0.2, 0.15), scale=(1, .4, 1)), nacre))
+            objs.append(cb.assign(cb.sphere(f"q{k}", 0.02, loc=(-0.21 + k * 0.07, 0.0, 0.315), scale=(1, 1, .4)), nacre))
+        for x in (-0.28, 0.28):
+            for y in (-0.19, 0.19):
+                objs.append(cb.assign(cb.box("corner", (0.05, 0.05, 0.3), loc=(x, y, 0.15)), B.trim(band)))
+        return objs, HIGH
     if key == "ledger":
         book = cb.bevel(cb.box("book", (0.46, 0.34, 0.1), loc=(0, 0, 0.05)), 0.012)
         pages = cb.box("pages", (0.44, 0.31, 0.08), loc=(0.012, 0, 0.05))

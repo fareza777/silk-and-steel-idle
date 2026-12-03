@@ -11021,6 +11021,138 @@
    "slot": null,
    "skill": "skill.glassblowing",
    "name": "Fine Lens Blank Ewer"
+  },
+  {
+   "key": "mosaic_panel_1",
+   "category": "tradeGood",
+   "family": "mosaic_panel",
+   "tier": 1,
+   "band": 1,
+   "naming": "ceramic",
+   "slot": null,
+   "skill": "skill.pottery",
+   "name": "Earthenware Mosaic Panel"
+  },
+  {
+   "key": "mosaic_panel_2",
+   "category": "tradeGood",
+   "family": "mosaic_panel",
+   "tier": 4,
+   "band": 2,
+   "naming": "ceramic",
+   "slot": null,
+   "skill": "skill.pottery",
+   "name": "Slipware Mosaic Panel"
+  },
+  {
+   "key": "mosaic_panel_3",
+   "category": "tradeGood",
+   "family": "mosaic_panel",
+   "tier": 7,
+   "band": 3,
+   "naming": "ceramic",
+   "slot": null,
+   "skill": "skill.pottery",
+   "name": "Sgraffito Mosaic Panel"
+  },
+  {
+   "key": "mosaic_panel_4",
+   "category": "tradeGood",
+   "family": "mosaic_panel",
+   "tier": 10,
+   "band": 4,
+   "naming": "ceramic",
+   "slot": null,
+   "skill": "skill.pottery",
+   "name": "Stonepaste Mosaic Panel"
+  },
+  {
+   "key": "mosaic_panel_5",
+   "category": "tradeGood",
+   "family": "mosaic_panel",
+   "tier": 13,
+   "band": 5,
+   "naming": "ceramic",
+   "slot": null,
+   "skill": "skill.pottery",
+   "name": "Lajvardina Mosaic Panel"
+  },
+  {
+   "key": "mosaic_panel_6",
+   "category": "tradeGood",
+   "family": "mosaic_panel",
+   "tier": 16,
+   "band": 6,
+   "naming": "ceramic",
+   "slot": null,
+   "skill": "skill.pottery",
+   "name": "Iznik Mosaic Panel"
+  },
+  {
+   "key": "inlaid_casket_1",
+   "category": "tradeGood",
+   "family": "inlaid_casket",
+   "tier": 1,
+   "band": 1,
+   "naming": "wood",
+   "slot": null,
+   "skill": "skill.precision_instruments",
+   "name": "Poplar Inlaid Casket"
+  },
+  {
+   "key": "inlaid_casket_2",
+   "category": "tradeGood",
+   "family": "inlaid_casket",
+   "tier": 4,
+   "band": 2,
+   "naming": "wood",
+   "slot": null,
+   "skill": "skill.precision_instruments",
+   "name": "Pine Inlaid Casket"
+  },
+  {
+   "key": "inlaid_casket_3",
+   "category": "tradeGood",
+   "family": "inlaid_casket",
+   "tier": 7,
+   "band": 3,
+   "naming": "wood",
+   "slot": null,
+   "skill": "skill.precision_instruments",
+   "name": "Ash Inlaid Casket"
+  },
+  {
+   "key": "inlaid_casket_4",
+   "category": "tradeGood",
+   "family": "inlaid_casket",
+   "tier": 10,
+   "band": 4,
+   "naming": "wood",
+   "slot": null,
+   "skill": "skill.precision_instruments",
+   "name": "Cedar Inlaid Casket"
+  },
+  {
+   "key": "inlaid_casket_5",
+   "category": "tradeGood",
+   "family": "inlaid_casket",
+   "tier": 13,
+   "band": 5,
+   "naming": "wood",
+   "slot": null,
+   "skill": "skill.precision_instruments",
+   "name": "Rosewood Inlaid Casket"
+  },
+  {
+   "key": "inlaid_casket_6",
+   "category": "tradeGood",
+   "family": "inlaid_casket",
+   "tier": 16,
+   "band": 6,
+   "naming": "wood",
+   "slot": null,
+   "skill": "skill.precision_instruments",
+   "name": "Ironwood Inlaid Casket"
   }
  ],
  "skills": [

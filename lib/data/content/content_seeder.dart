@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 
 import '../db/app_database.dart';
+import 'content_hash.dart';
 import 'game_content.dart';
 
 const String _hashKey = 'content_hash';
@@ -16,7 +17,7 @@ class ContentSeeder {
 
   /// Returns true when the tables were (re)written.
   Future<bool> ensureSeeded() async {
-    final hash = contentHash(_content);
+    const hash = kContentHash;
     if (await _db.readMeta(_hashKey) == hash) return false;
     await _db.transaction(() async {
       await _db.delete(_db.contentEntries).go();

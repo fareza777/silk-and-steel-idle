@@ -10,8 +10,8 @@ import 'package:silk_and_steel/engine/state/player_state.dart';
 void main() {
   final c = buildGameContent();
   const t0 = 1764700000000;
-  final patrol = c.zone('zone.r01.patrol.01');
-  final gauntlet4 = c.zone('zone.r01.gauntlet.4');
+  final patrol = c.zone('zone.dunes.patrol.01');
+  final gauntlet4 = c.zone('zone.dunes.gauntlet.4');
 
   PlayerState geared(int level, int tier, {int bandages = 0}) {
     final tt = tier.toString().padLeft(2, '0');
@@ -103,14 +103,15 @@ void main() {
   test('locked zones are refused with a reason', () {
     final s = PlayerState.fresh(t0);
     expect(
-      () => startActivity(s, 0, ActivityKind.combat, 'zone.r01.siege.1', c),
+      () => startActivity(s, 0, ActivityKind.combat, 'zone.dunes.siege.1', c),
       throwsArgumentError,
     );
     expect(
-      () => startActivity(s, 0, ActivityKind.combat, 'zone.r02.patrol.01', c),
+      () =>
+          startActivity(s, 0, ActivityKind.combat, 'zone.rivers.patrol.01', c),
       throwsArgumentError,
     );
-    expect(zoneBlocker(s, c.zone('zone.r01.stronghold.1'), c), isNotNull);
+    expect(zoneBlocker(s, c.zone('zone.dunes.stronghold.1'), c), isNotNull);
   });
 
   test('force state survives a JSON round-trip', () {

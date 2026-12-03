@@ -15,8 +15,6 @@ import '../state/player_state.dart';
 import 'battle.dart';
 import 'force_state.dart';
 
-int realmIndexOf(ZoneDef z) => int.parse(z.id.split('.')[1].substring(1));
-
 /// Can the force fight in [z]? Returns a reason when not.
 String? zoneBlocker(PlayerState s, ZoneDef z, GameContent c) {
   if (isFrontierZone(z.id)) {
@@ -60,7 +58,7 @@ String? zoneBlocker(PlayerState s, ZoneDef z, GameContent c) {
 bool realmOpen(PlayerState s, RealmDef r, GameContent c) {
   if (r.index == 1) return true;
   if (!s.flags.contains(r.isMaritime ? 'layer.3' : 'layer.2')) return false;
-  final prev = 'zone.r${(r.index - 1).toString().padLeft(2, '0')}.stronghold.1';
+  final prev = 'zone.${c.realms[r.index - 2].id.substring(6)}.stronghold.1';
   return zoneCleared(s, prev) || r.index == 2;
 }
 

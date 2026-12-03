@@ -24,7 +24,10 @@ class MetaCatalog {
 
 MetaCatalog? _cache;
 
-MetaCatalog buildMetaCatalog() => _cache ??= MetaCatalog(
+MetaCatalog buildMetaCatalog({bool fresh = false}) =>
+    fresh ? _buildMeta() : (_cache ??= _buildMeta());
+
+MetaCatalog _buildMeta() => MetaCatalog(
   doctrine: List.unmodifiable(_doctrine()),
   wonders: List.unmodifiable(_wonders()),
   achievements: List.unmodifiable(_achievements()),

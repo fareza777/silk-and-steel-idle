@@ -1379,4 +1379,20 @@ final List<FamilySpec> kTradeFamilies = [
     naming: 'glass',
     inputs: [_i(_glass, 2)],
   ),
+  FamilySpec(
+    key: 'mosaic_panel',
+    pattern: '{m} Mosaic Panel',
+    skillKey: 'pottery',
+    category: ItemCategory.tradeGood,
+    naming: 'ceramic',
+    inputs: [_i('raw:desert_quarrying', 2), _i(_charcoal, 1)],
+  ),
+  FamilySpec(
+    key: 'inlaid_casket',
+    pattern: '{m} Inlaid Casket',
+    skillKey: _pi,
+    category: ItemCategory.tradeGood,
+    naming: 'wood',
+    inputs: [_i(_plank, 2), _i('raw:trawling', 2)],
+  ),
 ];

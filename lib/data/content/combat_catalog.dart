@@ -14,8 +14,14 @@ double enemyPower(int level) =>
     8 * math.pow(1.3, (level - 1) * 17 / 143).toDouble();
 
 /// Gear tier that matches a combat level.
-int tierForLevel(int level) =>
-    (1 + ((level - 1) * 17 / 143).floor()).clamp(1, kTiers);
+int tierForLevel(int level) {
+  // The highest tier whose content is unlocked at [level] (inverse of tierLevel).
+  var t = 1;
+  while (t < kTiers && tierLevel(t + 1) <= level) {
+    t++;
+  }
+  return t;
+}
 
 /// Stats of an ordinary unit of [role] at [level], before rank.
 Map<Stat, int> baseEnemyStats(int level, CombatRole role) {
@@ -83,10 +89,10 @@ class CombatCatalog {
 CombatCatalog? _cache;
 
 /// Enemies, affixes and the 336 hand-structured zones.
-CombatCatalog buildCombatCatalog() => _cache ??= _CombatBuilder().build();
+CombatCatalog buildCombatCatalog({bool fresh = false}) =>
+    fresh ? _CombatBuilder().build() : (_cache ??= _CombatBuilder().build());
 
 String _rk(RealmDef r) => r.id.substring('realm.'.length);
-String _r2(RealmDef r) => 'r${r.index.toString().padLeft(2, '0')}';
 
 class _CombatBuilder {
   final enemies = <EnemyDef>[];
@@ -213,7 +219,7 @@ class _CombatBuilder {
     final f = r.factions;
     final sea = r.isMaritime;
     final s = r.settlements;
-    final zid = 'zone.${_r2(r)}';
+    final zid = 'zone.${_rk(r)}';
 
     for (var i = 1; i <= 12; i++) {
       final level = m + ((i - 1) * 9 / 11).round();
@@ -241,7 +247,7 @@ class _CombatBuilder {
         final arch = kArchetypes[faction]![c % kArchetypes[faction]!.length];
         bosses.add(
           _enemy(
-            id: 'enemy.captain.${_r2(r)}.g$g.$x',
+            id: 'enemy.captain.${_rk(r)}.g$g.$x',
             name: '${titles[c % titles.length]} of $place',
             faction: faction,
             rank: EnemyRank.captain,
@@ -270,7 +276,7 @@ class _CombatBuilder {
       final place = s[16 + k - 1].name;
       final faction = f[(k - 1) % f.length];
       final gate = _enemy(
-        id: 'enemy.siege.${_r2(r)}.k$k.gate',
+        id: 'enemy.siege.${_rk(r)}.k$k.gate',
         name: sea ? '$place Harbour Chain' : '$place Outer Gate',
         faction: faction,
         rank: EnemyRank.fortification,
@@ -279,7 +285,7 @@ class _CombatBuilder {
         iconKey: sea ? 'fort_harbour_chain' : 'fort_outer_gate',
       );
       final commander = _enemy(
-        id: 'enemy.siege.${_r2(r)}.k$k.commander',
+        id: 'enemy.siege.${_rk(r)}.k$k.commander',
         name: sea
             ? 'Harbour Commander of $place'
             : 'Garrison Commander of $place',
@@ -322,7 +328,7 @@ class _CombatBuilder {
 
     final warlordName = kWarlords[_rk(r)]!;
     final warlord = _enemy(
-      id: 'enemy.warlord.${_r2(r)}',
+      id: 'enemy.warlord.${_rk(r)}',
       name: warlordName,
       faction: f.first,
       rank: EnemyRank.warlord,

@@ -10,8 +10,8 @@ import 'skills_catalog.dart';
 import 'world_catalog.dart';
 
 /// One row of the compendium: any catalog entry, flattened.
-class ContentEntry {
-  const ContentEntry({
+class CatalogEntry {
+  const CatalogEntry({
     required this.id,
     required this.kind,
     required this.name,
@@ -28,7 +28,7 @@ class ContentEntry {
   final String? realmId;
   final Map<String, Object?> json;
 
-  String get searchText => '${name.toLowerCase()} $kind';
+  String get searchText => name.toLowerCase();
 }
 
 /// Every catalog the game needs, built once from deterministic generators.
@@ -96,9 +96,9 @@ class GameContent {
   ItemDef? itemOrNull(String id) => _items[id];
 
   /// Every entry, flattened for hashing and the compendium.
-  Iterable<ContentEntry> allEntries() sync* {
+  Iterable<CatalogEntry> allEntries() sync* {
     for (final s in skills) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: s.id,
         kind: 'skill',
         name: s.name,
@@ -106,7 +106,7 @@ class GameContent {
       );
     }
     for (final i in items) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: i.id,
         kind: 'item',
         name: i.name,
@@ -116,7 +116,7 @@ class GameContent {
       );
     }
     for (final r in recipes) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: r.id,
         kind: 'recipe',
         name: _items[r.output.itemId]!.name,
@@ -125,7 +125,7 @@ class GameContent {
       );
     }
     for (final a in gatherActions) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: a.id,
         kind: 'action',
         name: a.name,
@@ -135,7 +135,7 @@ class GameContent {
       );
     }
     for (final r in realms) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: r.id,
         kind: 'realm',
         name: r.name,
@@ -143,7 +143,7 @@ class GameContent {
         json: r.toJson(),
       );
       for (final s in r.settlements) {
-        yield ContentEntry(
+        yield CatalogEntry(
           id: s.id,
           kind: 'settlement',
           name: s.name,
@@ -153,7 +153,7 @@ class GameContent {
       }
     }
     for (final z in zones) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: z.id,
         kind: 'zone',
         name: z.name,
@@ -162,7 +162,7 @@ class GameContent {
       );
     }
     for (final e in enemies) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: e.id,
         kind: 'enemy',
         name: e.name,
@@ -170,7 +170,7 @@ class GameContent {
       );
     }
     for (final a in affixes) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: a.id,
         kind: 'affix',
         name: a.name,
@@ -178,7 +178,7 @@ class GameContent {
       );
     }
     for (final d in doctrine) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: d.id,
         kind: 'doctrine',
         name: d.name,
@@ -186,7 +186,7 @@ class GameContent {
       );
     }
     for (final w in wonders) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: w.id,
         kind: 'wonder',
         name: w.name,
@@ -195,7 +195,7 @@ class GameContent {
       );
     }
     for (final a in achievements) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: a.id,
         kind: 'achievement',
         name: a.name,
@@ -203,7 +203,7 @@ class GameContent {
       );
     }
     for (final s in weeklyShifts) {
-      yield ContentEntry(
+      yield CatalogEntry(
         id: s.id,
         kind: 'shift',
         name: s.name,
@@ -219,10 +219,10 @@ GameContent? _cache;
 /// themselves are memoised and immutable).
 GameContent buildGameContent({bool fresh = false}) {
   if (!fresh && _cache != null) return _cache!;
-  final itemCat = buildItemCatalog();
-  final realms = buildRealms();
-  final combat = buildCombatCatalog();
-  final meta = buildMetaCatalog();
+  final itemCat = buildItemCatalog(fresh: fresh);
+  final realms = buildRealms(fresh: fresh);
+  final combat = buildCombatCatalog(fresh: fresh);
+  final meta = buildMetaCatalog(fresh: fresh);
   final exclusiveRealm = {
     for (final r in realms)
       for (final id in r.exclusiveItemIds) id: r.id,

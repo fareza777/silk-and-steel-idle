@@ -87,7 +87,12 @@ class AppDatabase extends _$AppDatabase {
     q.where((t) {
       Expression<bool> e = const Constant(true);
       for (final w in words) {
-        e = e & t.searchText.like('%$w%');
+        // Escape LIKE wildcards so "_" or "%" in a query match literally.
+        final lit = w
+            .replaceAll('!', '!!')
+            .replaceAll('%', '!%')
+            .replaceAll('_', '!_');
+        e = e & t.searchText.like('%$lit%', escapeChar: '!');
       }
       if (kind != null) e = e & t.kind.equals(kind);
       return e;
