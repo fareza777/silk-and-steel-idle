@@ -41,7 +41,12 @@ def reset_scene(size=512, samples=96):
     scene.render.image_settings.color_mode = "RGBA"
     try:
         scene.view_settings.view_transform = "AgX"
-        scene.view_settings.look = "AgX - Medium High Contrast"
+        for look in ("AgX - Punchy", "AgX - Medium High Contrast"):
+            try:
+                scene.view_settings.look = look
+                break
+            except TypeError:
+                continue
     except TypeError:
         scene.view_settings.view_transform = "Filmic"
     world = bpy.data.worlds.new("cabinet_world")
@@ -99,7 +104,7 @@ def frame(elevation_deg=24, azimuth_deg=-30, lens=85, margin=1.12):
     bpy.context.view_layer.update()
     pts = []
     for o in bpy.context.scene.objects:
-        if o.type == "MESH" and not o.is_shadow_catcher:
+        if o.type in {"MESH", "CURVE"} and not o.is_shadow_catcher:
             pts += [o.matrix_world @ Vector(c) for c in o.bound_box]
     lo = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
     hi = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
