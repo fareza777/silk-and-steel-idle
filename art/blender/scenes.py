@@ -35,6 +35,13 @@ def setup(world=(0.05, 0.035, 0.025), strength=0.4):
     bg = sc.world.node_tree.nodes["Background"]
     bg.inputs["Color"].default_value = (*world, 1)
     bg.inputs["Strength"].default_value = strength
+    # Standard view keeps fire orange and colours saturated (AgX pushes hot reds to pink).
+    try:
+        sc.view_settings.view_transform = "Standard"
+        sc.view_settings.look = "None"
+        sc.view_settings.exposure = -0.2
+    except TypeError:
+        pass
     return sc
 
 
@@ -244,10 +251,10 @@ def exterior(sun_elev=35, sun_rot=-40, ground=(0.32, 0.25, 0.16), strength=0.9, 
         pass
     bg = wt.nodes["Background"]
     wt.links.new(sky.outputs["Color"], bg.inputs["Color"])
-    bg.inputs["Strength"].default_value = 0.22 * strength
+    bg.inputs["Strength"].default_value = 0.1 * strength
     if not terrain:
         sun = bpy.data.lights.new("sun", "SUN")
-        sun.energy, sun.color = 3.0 * strength, (1.0, 0.88, 0.72)
+        sun.energy, sun.color = 2.0 * strength, (1.0, 0.88, 0.72)
         so = bpy.data.objects.new("sun", sun)
         sc.collection.objects.link(so)
         so.rotation_euler = (math.radians(90 - sun_elev), 0, math.radians(sun_rot))
@@ -264,7 +271,7 @@ def exterior(sun_elev=35, sun_rot=-40, ground=(0.32, 0.25, 0.16), strength=0.9, 
         hill = cb.sphere(f"hill{k}", rnd.uniform(3, 6), loc=(rnd.uniform(-16, 16), rnd.uniform(14, 24), -rnd.uniform(1, 3)), scale=(1.6, 1, 0.5))
         cb.assign(hill, goods.rock(tuple(c * 0.85 for c in ground), None, 0.95))
     sun = bpy.data.lights.new("sun", "SUN")
-    sun.energy, sun.color, sun.angle = 4.0 * strength, (1.0, 0.9, 0.75), math.radians(3)
+    sun.energy, sun.color, sun.angle = 2.3 * strength, (1.0, 0.88, 0.72), math.radians(3)
     so = bpy.data.objects.new("sun", sun)
     sc.collection.objects.link(so)
     so.rotation_euler = (math.radians(90 - sun_elev), 0, math.radians(sun_rot))
@@ -309,9 +316,6 @@ def forge():
         c = goods.lump(f"coal{k}", 0.13, seed=k, strength=0.5, subdiv=2)
         c.location = (-2.4 + (k % 4) * 0.36, 1.25 + (k // 4) * 0.22, 0.74)
         cb.assign(c, coals)
-    hood = cb.lathe("hood", [(0.9, 2.0), (0.3, 3.4), (0.26, 4.5)])
-    hood.location = (-1.95, 1.4, 0)
-    cb.assign(hood, B.mat("metal", 2))
     fire = point("fire", (-1.95, 1.1, 1.3), 520)
     flicker(fire, 520, 3, 0.35)
     glow = point("glow", (0.1, -0.25, 1.4), 30, (1.0, 0.45, 0.1), 0.05)
@@ -448,36 +452,68 @@ def market():
     render("market")
 
 
+def vein_rock():
+    m = cb.solid("vein_rock", (0.13, 0.115, 0.1), 0.85)
+    nt = m.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.inputs["Scale"].default_value = 3.0
+    n.inputs["Detail"].default_value = 10
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.64, 0.67
+    ramp.color_ramp.elements[0].color = (0.13, 0.115, 0.1, 1)
+    ramp.color_ramp.elements[1].color = (0.85, 0.55, 0.2, 1)
+    nt.links.new(n.outputs["Fac"], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(ramp.outputs["Alpha"], bsdf.inputs["Metallic"])
+    b = nt.nodes.new("ShaderNodeTexNoise")
+    b.inputs["Scale"].default_value = 18
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.5
+    nt.links.new(b.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return m
+
+
 def mine():
-    exterior(30, -60, (0.25, 0.22, 0.2), 0.5)
-    face = cb.box("face", (8, 1.5, 5), loc=(0, 2.0, 2.5))
-    face.modifiers.new("sub", "SUBSURF").levels = 4
-    t = bpy.data.textures.new("rockface", "VORONOI")
-    t.noise_scale = 0.6
+    setup((0.02, 0.018, 0.015), 0.12)
+    rock_m = vein_rock()
+    floor(goods.rock((0.12, 0.1, 0.08)))
+    bpy.ops.mesh.primitive_grid_add(x_subdivisions=160, y_subdivisions=100, size=1, location=(0, 1.6, 2.0), rotation=(math.radians(90), 0, 0))
+    face = bpy.context.active_object
+    face.scale = (8, 5, 1)
+    t = bpy.data.textures.new("rockface", "CLOUDS")
+    t.noise_scale = 0.09
     dm = face.modifiers.new("d", "DISPLACE")
-    dm.texture, dm.strength = t, 0.6
-    cb.assign(face, goods.rock((0.25, 0.22, 0.2), (0.85, 0.55, 0.25)))
-    for k in range(5):
-        ch = goods.lump(f"ore{k}", 0.25, seed=k, strength=0.5)
-        ch.location = (-1.5 + k * 0.7, 0.4, 0.1)
-        cb.assign(ch, goods.rock((0.3, 0.25, 0.22), (0.9, 0.6, 0.3)))
-    shaft = cb.assign(cb.cylinder("pick_shaft", 0.04, 1.4, loc=(0.6, 0.4, 1.9), rot=(0, math.radians(60), 0)), B.mat("wood", 3))
-    head = K.outline("pick_head", [(-0.5, 0), (0, 0.1), (0.5, 0), (0, 0.04)], 0.08, 0.01)
-    head.location = (0.0, 0.4, 2.3)
+    dm.texture, dm.strength = t, 0.09
+    cb.assign(face, rock_m)
+    for x in (-2.2, 2.2):
+        cb.assign(cb.box(f"prop{x}", (0.22, 0.22, 3.2), loc=(x, 0.9, 1.6)), B.mat("wood", 2))
+    cb.assign(cb.box("lintel", (4.8, 0.26, 0.26), loc=(0, 0.9, 3.25)), B.mat("wood", 2))
+    for k in range(6):
+        ch = goods.lump(f"ore{k}", 0.2, seed=k, strength=0.5)
+        ch.location = (-1.2 + k * 0.45, 0.6, 0.08)
+        cb.assign(ch, rock_m)
+    shaft = cb.assign(cb.cylinder("pick_shaft", 0.04, 1.3, loc=(0.55, 0.7, 1.9), rot=(0, math.radians(60), 0)), B.mat("wood", 3))
+    head = cb.bevel(cb.box("pick_head", (0.95, 0.08, 0.1), loc=(-0.02, 0.7, 1.58), rot=(0, math.radians(60), 0)), 0.02)
     cb.assign(head, B.mat("metal", 3))
-    swing([shaft, head], (1.2, 0.4, 1.5), [-35, -35, -25, -5, 12, 8, -10, -28])
-    lantern = point("lantern", (-1.8, 0.2, 1.6), 160, (1.0, 0.65, 0.3), 0.08)
-    flicker(lantern, 160, 9, 0.2)
-    camera((0.8, -4.2, 1.8), (0, 0.8, 1.2), 34)
+    swing([shaft, head], (1.15, 0.7, 1.5), [-35, -35, -25, -5, 12, 8, -10, -28])
+    lamp = cb.assign(cb.lathe("lamp", [(0, 0), (0.12, 0), (0.14, 0.22), (0.05, 0.3), (0, 0.3)]), B.trim(2))
+    lamp.location = (-1.6, 0.8, 2.6)
+    cb.assign(cb.sphere("flame", 0.05, loc=(-1.6, 0.8, 2.72)), emissive("flame", (1.0, 0.55, 0.12), 6))
+    lantern = point("lantern", (-1.6, 0.6, 2.7), 220, (1.0, 0.6, 0.25), 0.08)
+    flicker(lantern, 220, 9, 0.2)
+    area("fill", (2.5, -4, 3), 60, (0.7, 0.8, 1.0), 4, (0, 1, 1.5))
+    camera((0.8, -5.4, 1.9), (0, 1.0, 1.4), 32)
     render("mine")
 
 
 def quarry():
-    exterior(40, -30, (0.62, 0.48, 0.3), 0.8)
+    exterior(40, -30, (0.46, 0.34, 0.2), 0.55)
     for k in range(6):
         b = cb.bevel(cb.box(f"block{k}", (0.9, 0.7, 0.6), loc=(-2 + (k % 3) * 1.0, 1.4 + (k // 3) * 0.8, 0.3 + (k // 3) * 0.6)), 0.04)
-        cb.assign(b, goods.rock((0.7, 0.55, 0.35)))
-    work = cb.assign(cb.bevel(cb.box("work", (1.2, 0.8, 0.7), loc=(0.4, 0, 0.35)), 0.04), goods.rock((0.72, 0.56, 0.36)))
+        cb.assign(b, goods.rock((0.5, 0.37, 0.22)))
+    work = cb.assign(cb.bevel(cb.box("work", (1.2, 0.8, 0.7), loc=(0.4, 0, 0.35)), 0.04), goods.rock((0.52, 0.38, 0.23)))
     chisel = cb.assign(cb.cylinder("chisel", 0.03, 0.4, loc=(0.4, 0, 0.9), rot=(0, math.radians(-15), 0)), B.mat("metal", 3))
     mallet = [cb.assign(cb.cylinder("mallet_h", 0.03, 0.6, loc=(0.9, 0, 1.4), rot=(0, math.radians(70), 0)), B.mat("wood", 3)),
               cb.assign(cb.cylinder("mallet_head", 0.12, 0.3, loc=(0.6, 0, 1.3), rot=(math.radians(90), 0, 0)), B.mat("wood", 5))]
@@ -489,14 +525,20 @@ def quarry():
 def forest():
     exterior(45, -20, (0.2, 0.25, 0.12), 0.9)
     rnd = random.Random(11)
-    leaf = cb.solid("leaf", (0.08, 0.2, 0.05), 0.7, sheen=0.3)
+    leaves = [cb.solid(f"leaf{k}", c, 0.7, sheen=0.3) for k, c in enumerate(((0.05, 0.14, 0.03), (0.07, 0.18, 0.04), (0.1, 0.22, 0.05)))]
+    bark = goods.rock((0.16, 0.1, 0.06))
     for k in range(9):
         x, y = rnd.uniform(-5, 5), rnd.uniform(3, 8)
-        cb.assign(cb.cylinder(f"trunk{k}", 0.2, 3, loc=(x, y, 1.5)), goods.rock((0.2, 0.13, 0.08)))
-        crown = goods.lump(f"crown{k}", 1.3, seed=k, strength=0.4, scale=(1, 1, 1.2), subdiv=3)
-        crown.location = (x, y, 3.4)
-        cb.assign(crown, leaf)
-        keys(crown, "rotation_euler", [math.radians(v) for v in (-2, 2)], index=1)
+        trunk = cb.lathe(f"trunk{k}", [(0.0, 0.0), (0.28, 0.0), (0.18, 1.5), (0.12, 3.2), (0.0, 3.2)])
+        trunk.location = (x, y, 0)
+        cb.assign(trunk, bark)
+        crown = []
+        for b in range(4):
+            c = goods.lump(f"crown{k}_{b}", rnd.uniform(0.8, 1.1), seed=k * 7 + b, strength=0.35, scale=(1, 1, 0.75), subdiv=3)
+            c.location = (x + rnd.uniform(-0.6, 0.6), y + rnd.uniform(-0.4, 0.4), 3.0 + b * 0.45)
+            crown.append(cb.assign(c, leaves[(k + b) % 3]))
+        root = pivot(crown, (x, y, 3.0))
+        keys(root, "rotation_euler", [math.radians(v) for v in (-1.5, 1.5)], index=1)
     stump = cb.assign(cb.cylinder("stump", 0.45, 0.6, loc=(0, 0.4, 0.3)), goods.rock((0.25, 0.16, 0.09)))
     cb.assign(cb.cylinder("stump_top", 0.42, 0.02, loc=(0, 0.4, 0.61)), B.mat("wood", 4))
     log = cb.assign(cb.cylinder("log", 0.2, 0.9, loc=(0, 0.4, 0.82), rot=(0, math.radians(90), 0)), goods.rock((0.22, 0.14, 0.08)))
@@ -510,21 +552,28 @@ def forest():
 
 
 def fields():
-    exterior(50, -50, (0.32, 0.26, 0.14), 1.0)
+    exterior(50, -50, (0.3, 0.25, 0.13), 1.0)
     rnd = random.Random(2)
-    green = cb.solid("crop", (0.12, 0.3, 0.06), 0.6, sheen=0.4)
-    bloom = cb.solid("bloom", (0.75, 0.2, 0.35), 0.5)
-    for row in range(6):
-        terrace = cb.box(f"terrace{row}", (12, 1.0, 0.25), loc=(0, row * 1.0, row * 0.25))
-        cb.assign(terrace, goods.rock((0.35, 0.26, 0.14)))
-        for k in range(14):
-            p = goods.lump(f"plant{row}_{k}", 0.25, seed=row * 20 + k, strength=0.3, scale=(1, 1, 1.4), subdiv=2)
-            p.location = (-5.5 + k * 0.85 + rnd.uniform(-0.1, 0.1), row * 1.0, row * 0.25 + 0.4)
-            cb.assign(p, green if (k + row) % 5 else bloom)
-            keys(p, "rotation_euler", [math.radians(v) for v in ((-4, 4) if (k + row) % 2 else (4, -4))], index=1)
+    greens = [cb.solid(f"leaf{k}", c, 0.6, sheen=0.4) for k, c in enumerate(((0.07, 0.2, 0.04), (0.1, 0.25, 0.05), (0.13, 0.28, 0.07)))]
+    blossom = cb.solid("blossom", (0.85, 0.75, 0.78), 0.5)
+    soil = goods.rock((0.28, 0.19, 0.1))
+    for row in range(5):
+        terrace = cb.box(f"terrace{row}", (12, 1.2, 0.3), loc=(0, row * 1.2, row * 0.3))
+        cb.assign(terrace, soil)
+        for k in range(11):
+            cx, cz = -5.2 + k * 1.05 + rnd.uniform(-0.1, 0.1), row * 0.3 + 0.3
+            bush = []
+            for b in range(5):
+                lf = goods.lump(f"leaf{row}_{k}_{b}", 0.22, seed=row * 50 + k * 5 + b, strength=0.35, scale=(1, 1, 0.8), subdiv=2)
+                lf.location = (cx + rnd.uniform(-0.2, 0.2), row * 1.2 + rnd.uniform(-0.15, 0.15), cz + 0.15 + rnd.uniform(0, 0.35))
+                bush.append(cb.assign(lf, greens[(b + k) % 3]))
+            for b in range(3):
+                bush.append(cb.assign(cb.sphere(f"bl{row}_{k}_{b}", 0.05, loc=(cx + rnd.uniform(-0.25, 0.25), row * 1.2 - 0.18, cz + 0.4 + rnd.uniform(0, 0.25))), blossom))
+            root = pivot(bush, (cx, row * 1.2, cz))
+            keys(root, "rotation_euler", [math.radians(v) for v in ((-3, 3) if (k + row) % 2 else (3, -3))], index=1)
     basket, _ = goods.raw("silk_farming", 10)
     K.group(basket, loc=(1.2, -1.0, 0.0), scale=1.2)
-    camera((0, -5.5, 2.6), (0, 2.0, 0.9), 34)
+    camera((0, -5.5, 2.4), (0, 2.0, 0.9), 34)
     render("fields")
 
 
@@ -539,7 +588,7 @@ def water():
         r = cb.assign(cb.cylinder(f"reed{k}", 0.015, rnd.uniform(0.6, 1.2), loc=(x, y, 0.4)), reed)
         keys(r, "rotation_euler", [math.radians(v) for v in ((-5, 5) if k % 2 else (5, -5))], index=1)
     boat, _ = goods.hull(3, length=1.4, beam=0.4, mast=False)
-    root = boat[0].parent
+    root = K.group(boat)
     for o in boat:
         if o.name.startswith("cradle"):
             o.hide_render = True

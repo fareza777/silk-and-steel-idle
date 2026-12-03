@@ -11,4 +11,9 @@ User feedback (2026-12-03): the Material-styled shell "looks like a 1999 tools A
 6. Build APK, verify on emulator (adtest; restore `wm size 1920x1080` afterwards), send screenshots.
 
 ## Status
-- [ ] 1 UI kit  - [ ] 2 scenes  - [ ] 3 skin widgets  - [ ] 4 shell  - [ ] 5 screens  - [ ] 6 verify
+- [x] 1 UI kit (art/blender/ui_kit.py, art/ui_pack.py)
+- [~] 2 scenes: art/blender/scenes.py — all 16 authored; exteriors relit (Standard view, softer sun), mine rebuilt as adit; final bake via `blender -b -P art/blender/scenes.py -- --frames 32 --samples 24` then `python art/scenes_pack.py`
+- [x] 3 skin widgets (lib/features/skin/)
+- [x] 4 shell (top beam, bottom nav, leather drawer, backdrop)
+- [x] 5 screens: desk, skills hub, skill, bank, onboarding redesigned; others inherit skin via LedgerCard/ProgressRail/BrassRule + themed buttons; settings/about/compendium framed
+- [ ] 6 verify on emulator

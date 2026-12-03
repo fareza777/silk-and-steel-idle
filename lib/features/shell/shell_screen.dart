@@ -117,6 +117,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       SectionKind.settings => ('Settings', const SettingsScreen()),
       SectionKind.about => ('About', const AboutScreen()),
     };
+    const sheets = {SectionKind.settings, SectionKind.about, SectionKind.compendium};
+    final framed = sheets.contains(section.kind)
+        ? Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 4), child: SkinPanel(padding: const EdgeInsets.fromLTRB(8, 14, 8, 8), child: body))
+        : body;
     return PopScope(
       canPop: section.kind == SectionKind.desk,
       onPopInvokedWithResult: (didPop, _) {
@@ -136,7 +140,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
               Expanded(
                 child: AnimatedSwitcher(
                   duration: const Duration(milliseconds: 240),
-                  child: KeyedSubtree(key: ValueKey(section), child: body),
+                  child: KeyedSubtree(key: ValueKey(section), child: framed),
                 ),
               ),
               const BottomNav(),
