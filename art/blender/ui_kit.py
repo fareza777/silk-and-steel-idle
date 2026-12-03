@@ -28,9 +28,9 @@ def stage(w, h, samples=64, catcher=True, light=1.0):
     B.reset()
     sc = bpy.context.scene
     sc.render.resolution_x, sc.render.resolution_y = w, h
-    sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.25 * light
-    for name, loc, energy, color, size in (("key", (-6, 5, 9), 2600, (1.0, 0.84, 0.64), 6),
-                                           ("fill", (6, -4, 7), 700, (0.85, 0.9, 1.0), 9)):
+    sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.16 * light
+    for name, loc, energy, color, size in (("key", (-9, 7, 5), 3400, (1.0, 0.82, 0.6), 5),
+                                           ("fill", (7, -5, 8), 260, (0.8, 0.88, 1.0), 10)):
         L = bpy.data.lights.new(name, "AREA")
         L.energy, L.color, L.size = energy * light, color, size
         o = bpy.data.objects.new(name, L)
@@ -50,6 +50,42 @@ def stage(w, h, samples=64, catcher=True, light=1.0):
     cam.location = (0, 0, 20)
     sc.camera = cam
     return sc
+
+
+def grain(name, dark=(0.05, 0.025, 0.012), light=(0.19, 0.095, 0.042), scale=22.0, coat=0.35):
+    """Straight plank grain running along X (for beams, bars, desks, frames)."""
+    mat, nt, bsdf = cb._principled(name)
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    mapping = nt.nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = (0.08, 1.0, 1.0)
+    wave = nt.nodes.new("ShaderNodeTexWave")
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "Y"
+    wave.inputs["Scale"].default_value = scale
+    wave.inputs["Distortion"].default_value = 2.5
+    wave.inputs["Detail"].default_value = 8
+    wave.inputs["Detail Roughness"].default_value = 0.7
+    noise = nt.nodes.new("ShaderNodeTexNoise")
+    noise.inputs["Scale"].default_value = 40
+    ramp = nt.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].color = (*dark, 1)
+    ramp.color_ramp.elements[1].color = (*light, 1)
+    mixv = nt.nodes.new("ShaderNodeMath")
+    mixv.operation = "MULTIPLY_ADD"
+    mixv.inputs[1].default_value = 0.25
+    nt.links.new(coord.outputs["Object"], mapping.inputs["Vector"])
+    nt.links.new(mapping.outputs["Vector"], wave.inputs["Vector"])
+    nt.links.new(noise.outputs["Fac"], mixv.inputs[0])
+    nt.links.new(wave.outputs["Fac"], mixv.inputs[2])
+    nt.links.new(mixv.outputs[0], ramp.inputs["Fac"])
+    nt.links.new(ramp.outputs["Color"], bsdf.inputs["Base Color"])
+    bsdf.inputs["Roughness"].default_value = 0.38
+    bsdf.inputs["Coat Weight"].default_value = coat
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.06
+    nt.links.new(wave.outputs["Fac"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    return mat
 
 
 def edge_darken(mat, edge_color, width=0.08, strength=1.0):
@@ -110,14 +146,49 @@ def parchment_mat(name="ui_parchment", base=(0.86, 0.75, 0.54), edge=(0.42, 0.24
     bump.inputs["Strength"].default_value = 0.08
     nt.links.new(fib.outputs["Fac"], bump.inputs["Height"])
     nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
-    edge_darken(mat, edge, 0.06)
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.inputs["Scale"].default_value = 2.2
+    stain = nt.nodes.new("ShaderNodeMapRange")
+    stain.inputs["From Min"].default_value = 0.0
+    stain.inputs["From Max"].default_value = 0.35
+    nt.links.new(vor.outputs["Distance"], stain.inputs["Value"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs[6].default_value = (base[0] * 0.78, base[1] * 0.68, base[2] * 0.52, 1)
+    nt.links.new(stain.outputs["Result"], mix.inputs[0])
+    nt.links.new(ramp.outputs["Color"], mix.inputs[7])
+    nt.links.new(mix.outputs[2], bsdf.inputs["Base Color"])
+    bump.inputs["Strength"].default_value = 0.18
+    edge_darken(mat, edge, 0.09)
     return mat
 
 
 def leather_mat(name="ui_leather", base=(0.16, 0.07, 0.035)):
     mat = cb.leather(name, base)
-    edge_darken(mat, (0.05, 0.02, 0.01), 0.05)
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    vor = nt.nodes.new("ShaderNodeTexVoronoi")
+    vor.inputs["Scale"].default_value = 90
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.45
+    nt.links.new(vor.outputs["Distance"], bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    bsdf.inputs["Roughness"].default_value = 0.55
+    edge_darken(mat, (0.04, 0.015, 0.008), 0.07)
     return mat
+
+
+def stitches(w, h, inset, mat, z):
+    objs = []
+    for side in range(4):
+        L = (w if side % 2 == 0 else h) - 2 * inset
+        n = int(L / 0.16)
+        for k in range(n):
+            t = -L / 2 + (k + 0.5) * L / n
+            x, y = (t, -h / 2 + inset) if side == 0 else (w / 2 - inset, t) if side == 1 else (t, h / 2 - inset) if side == 2 else (-w / 2 + inset, t)
+            st = cb.box("st", (0.09 if side % 2 == 0 else 0.025, 0.025 if side % 2 == 0 else 0.09, 0.02), loc=(x, y, z))
+            objs.append(cb.assign(st, mat))
+    return objs
 
 
 def slab(name, w, h, d, mat, bevel=0.04, loc=(0, 0, 0)):
@@ -127,13 +198,14 @@ def slab(name, w, h, d, mat, bevel=0.04, loc=(0, 0, 0)):
 
 
 def corner(name, x, y, rot, size, mat, rivet_mat):
-    pts = [(0, 0), (size, 0), (size, size * 0.22), (size * 0.22, size * 0.22), (size * 0.22, size), (0, size)]
-    o = K.outline(name, pts, 0.05, 0.012)
+    # Negative z so the L points inward once laid flat (x, z) -> (x, -z).
+    pts = [(0, 0), (size, 0), (size, -size * 0.26), (size * 0.26, -size * 0.26), (size * 0.26, -size), (0, -size)]
+    o = K.outline(name, pts, 0.09, 0.02)
     o.rotation_euler = (math.radians(90), 0, 0)
     root = K.group([o], loc=(x, y, 0.06), rot=(0, 0, rot))
     objs = [cb.assign(o, mat)]
-    for i, (px, py) in enumerate(((size * 0.1, size * 0.62), (size * 0.62, size * 0.1), (size * 0.1, size * 0.1))):
-        r = cb.sphere(f"{name}_r{i}", 0.035, loc=(px, -0.04, py), scale=(1, 0.5, 1))
+    for i, (px, py) in enumerate(((size * 0.13, -size * 0.7), (size * 0.7, -size * 0.13), (size * 0.13, -size * 0.13))):
+        r = cb.sphere(f"{name}_r{i}", 0.05, loc=(px, -0.06, py), scale=(1, 0.5, 1))
         r.parent = o
         objs.append(cb.assign(r, rivet_mat))
     return objs
@@ -162,11 +234,8 @@ def panel_parchment():
 
 def panel_leather():
     stage(600, 600)
-    objs = framed_panel(5.4, 5.4, leather_mat(), B.trim(3))
-    # tooled border line
-    t = cb.torus("tool", 1, 0.012)
-    t.scale = (2.45, 2.45, 1)
-    t.location.z = 0.055
+    framed_panel(5.4, 5.4, leather_mat(), B.trim(3))
+    stitches(5.4, 5.4, 0.32, cb.solid("thread_gold", (0.7, 0.52, 0.22), 0.6), 0.06)
     render("panel_leather", 110)
 
 
@@ -179,8 +248,9 @@ def panel_note():
 
 def beam_top():
     stage(1080, 240)
-    wood = cb.wood("beam_wood", (0.07, 0.035, 0.016), (0.22, 0.11, 0.05), ring_scale=3)
+    wood = grain("beam_wood")
     slab("beam", 10.8, 2.2, 0.3, wood, 0.08)
+    slab("groove", 10.5, 0.05, 0.02, cb.solid("groove_dark", (0.02, 0.01, 0.005), 0.6), 0.01, loc=(0, 0.75, 0.3))
     brass = B.trim(3)
     slab("inlay", 10.4, 0.06, 0.05, brass, 0.01, loc=(0, -0.9, 0.3))
     slab("inlay2", 10.4, 0.04, 0.05, brass, 0.01, loc=(0, -0.78, 0.3))
@@ -193,7 +263,7 @@ def beam_top():
 
 def nav_bar():
     stage(1080, 220)
-    wood = cb.wood("nav_wood", (0.06, 0.03, 0.014), (0.2, 0.1, 0.045), ring_scale=3)
+    wood = grain("nav_wood", scale=26)
     slab("bar", 10.8, 2.2, 0.25, wood, 0.06)
     slab("rail", 10.6, 0.05, 0.05, B.trim(3), 0.01, loc=(0, 1.0, 0.25))
     render("nav_bar")
@@ -215,7 +285,7 @@ def buttons():
 
 def well():
     stage(256, 256)
-    wood = B.mat("wood", 3)
+    wood = grain("well_wood", scale=40)
     slab("frame", 2.4, 2.4, 0.18, wood, 0.06)
     slab("rim", 2.06, 2.06, 0.2, B.trim(3), 0.04)
     slab("velvet", 1.9, 1.9, 0.21, cb.cloth("velvet", (0.1, 0.04, 0.05), 1.0), 0.03)
@@ -291,7 +361,7 @@ def badge():
 def backdrop(name, light=1.0, props=True):
     stage(1080, 2400, samples=96, catcher=False, light=light)
     sc = bpy.context.scene
-    wood = cb.wood("desk", (0.06, 0.03, 0.014), (0.2, 0.1, 0.046), ring_scale=2.5)
+    wood = grain("desk", scale=9)
     slab("desk", 14, 28, 0.3, wood, 0.02, loc=(0, 0, -0.32))
     chart = slab("chart", 9.4, 21, 0.02, parchment_mat("chart", (0.82, 0.7, 0.48), (0.38, 0.2, 0.08)), 0.01, loc=(0.25, -0.4, 0))
     chart.rotation_euler = (0, 0, math.radians(-3))
@@ -329,7 +399,7 @@ def backdrop(name, light=1.0, props=True):
 def drawer():
     stage(800, 2400, samples=64, catcher=False)
     slab("drawer", 8, 24, 0.2, leather_mat("drawer_l", (0.13, 0.06, 0.03)), 0.05)
-    slab("edge", 0.18, 24, 0.24, B.mat("wood", 3), 0.03, loc=(3.92, 0, 0))
+    slab("edge", 0.18, 24, 0.24, grain("drawer_edge"), 0.03, loc=(3.92, 0, 0))
     bpy.context.scene.render.film_transparent = False
     render("drawer")
 
