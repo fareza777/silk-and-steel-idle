@@ -23,9 +23,13 @@ class SlotOutcome {
     this.poolGained = 0,
     this.completions = 0,
     this.counters = const {},
+    this.missingItemId,
   });
 
   final SlotState slot;
+
+  /// Set when the slot stopped for lack of this input.
+  final String? missingItemId;
 
   /// Bank delta (negative = consumed).
   final Map<String, int> items;
@@ -167,6 +171,7 @@ SlotOutcome _run(
   var total = 0;
   var pool = 0;
   String? stop;
+  String? missing;
 
   while (t > 0) {
     final mLevel = levelForXp(mastery, maxLevel: kMaxMasteryLevel);
@@ -191,10 +196,10 @@ SlotOutcome _run(
       n = math.min(n, have ~/ i.qty);
     }
     if (n <= 0) {
-      final missing = w.inputs.firstWhere(
-        (i) => s.qty(i.itemId) + (items[i.itemId] ?? 0) < i.qty,
-      );
-      stop = 'Out of ${c.item(missing.itemId).name}';
+      missing = w.inputs
+          .firstWhere((i) => s.qty(i.itemId) + (items[i.itemId] ?? 0) < i.qty)
+          .itemId;
+      stop = 'Out of ${c.item(missing).name}';
       p = 0;
       break;
     }
@@ -269,6 +274,7 @@ SlotOutcome _run(
     counters: total > 0
         ? {w.isGather ? 'itemsGathered' : 'itemsCrafted': produced}
         : const {},
+    missingItemId: missing,
   );
 }
 
