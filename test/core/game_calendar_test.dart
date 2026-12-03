@@ -36,7 +36,10 @@ void main() {
       final monday = start.add(Duration(days: week * 7));
       final s = stampFor(monday).season;
       // constant inside the week
-      expect(stampFor(monday.add(const Duration(days: 6, hours: 23))).season, s);
+      expect(
+        stampFor(monday.add(const Duration(days: 6, hours: 23))).season,
+        s,
+      );
       seen.add(s);
     }
     expect(seen.take(4).toSet().length, 4);

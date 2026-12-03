@@ -5,11 +5,11 @@ enum Season { spring, summer, autumn, winter }
 
 extension SeasonLabel on Season {
   String get label => switch (this) {
-        Season.spring => 'Spring',
-        Season.summer => 'Summer',
-        Season.autumn => 'Autumn',
-        Season.winter => 'Winter',
-      };
+    Season.spring => 'Spring',
+    Season.summer => 'Summer',
+    Season.autumn => 'Autumn',
+    Season.winter => 'Winter',
+  };
 }
 
 /// Monday 2026-01-05 00:00 UTC — first day of the first Spring.

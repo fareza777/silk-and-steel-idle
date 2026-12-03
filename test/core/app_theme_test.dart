@@ -29,8 +29,18 @@ void main() {
       });
 
       test('accent text on paper is readable', () {
-        for (final c in [p.lacquer, p.verdigris, p.danger, p.success, p.brassText]) {
-          expect(_contrast(c, p.paper), greaterThanOrEqualTo(4.5), reason: '$c');
+        for (final c in [
+          p.lacquer,
+          p.verdigris,
+          p.danger,
+          p.success,
+          p.brassText,
+        ]) {
+          expect(
+            _contrast(c, p.paper),
+            greaterThanOrEqualTo(4.5),
+            reason: '$c',
+          );
         }
       });
 

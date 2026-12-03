@@ -7,11 +7,11 @@ const ThemeChoice kDefaultTheme = ThemeChoice.parchment;
 
 extension ThemeChoiceLabel on ThemeChoice {
   String get label => switch (this) {
-        ThemeChoice.parchment => 'Parchment Light',
-        ThemeChoice.obsidianLedger => 'Obsidian Ledger Dark',
-        ThemeChoice.highContrastInk => 'High-Contrast Ink',
-        ThemeChoice.cedarSepia => 'Cedar Sepia',
-      };
+    ThemeChoice.parchment => 'Parchment Light',
+    ThemeChoice.obsidianLedger => 'Obsidian Ledger Dark',
+    ThemeChoice.highContrastInk => 'High-Contrast Ink',
+    ThemeChoice.cedarSepia => 'Cedar Sepia',
+  };
 }
 
 /// The Cartographer's Cabinet colour set, available to every widget via
@@ -68,22 +68,22 @@ class CabinetPalette extends ThemeExtension<CabinetPalette> {
 
   @override
   CabinetPalette copyWith({Color? paper, Color? ink}) => CabinetPalette(
-        brightness: brightness,
-        paper: paper ?? this.paper,
-        paperDeep: paperDeep,
-        paperEdge: paperEdge,
-        ink: ink ?? this.ink,
-        inkSoft: inkSoft,
-        brass: brass,
-        brassDeep: brassDeep,
-        brassText: brassText,
-        walnut: walnut,
-        lacquer: lacquer,
-        verdigris: verdigris,
-        indigo: indigo,
-        danger: danger,
-        success: success,
-      );
+    brightness: brightness,
+    paper: paper ?? this.paper,
+    paperDeep: paperDeep,
+    paperEdge: paperEdge,
+    ink: ink ?? this.ink,
+    inkSoft: inkSoft,
+    brass: brass,
+    brassDeep: brassDeep,
+    brassText: brassText,
+    walnut: walnut,
+    lacquer: lacquer,
+    verdigris: verdigris,
+    indigo: indigo,
+    danger: danger,
+    success: success,
+  );
 
   @override
   CabinetPalette lerp(ThemeExtension<CabinetPalette>? other, double t) {

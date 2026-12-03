@@ -12,7 +12,11 @@ void main() {
 
     test('is strictly increasing up to the skill cap', () {
       for (var l = 2; l <= kMaxSkillLevel; l++) {
-        expect(xpForLevel(l), greaterThan(xpForLevel(l - 1)), reason: 'level $l');
+        expect(
+          xpForLevel(l),
+          greaterThan(xpForLevel(l - 1)),
+          reason: 'level $l',
+        );
       }
     });
   });
@@ -26,7 +30,10 @@ void main() {
 
     test('clamps to the cap', () {
       expect(levelForXp(1 << 62), kMaxSkillLevel);
-      expect(levelForXp(xpForLevel(kMaxMasteryLevel), maxLevel: kMaxMasteryLevel), kMaxMasteryLevel);
+      expect(
+        levelForXp(xpForLevel(kMaxMasteryLevel), maxLevel: kMaxMasteryLevel),
+        kMaxMasteryLevel,
+      );
       expect(levelForXp(1 << 62, maxLevel: kMaxMasteryLevel), kMaxMasteryLevel);
     });
 

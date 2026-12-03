@@ -11,7 +11,9 @@ ThemeData buildTheme(ThemeChoice choice) {
   final scheme = ColorScheme(
     brightness: p.brightness,
     primary: p.lacquer,
-    onPrimary: p.brightness == Brightness.dark ? p.paper : const Color(0xFFFFF6E6),
+    onPrimary: p.brightness == Brightness.dark
+        ? p.paper
+        : const Color(0xFFFFF6E6),
     secondary: p.brassDeep,
     onSecondary: p.paper,
     tertiary: p.verdigris,
@@ -39,7 +41,9 @@ ThemeData buildTheme(ThemeChoice choice) {
       backgroundColor: p.walnut,
       foregroundColor: p.brightness == Brightness.dark ? p.ink : p.paper,
       elevation: 0,
-      titleTextStyle: text.titleLarge!.copyWith(color: p.brightness == Brightness.dark ? p.ink : p.paper),
+      titleTextStyle: text.titleLarge!.copyWith(
+        color: p.brightness == Brightness.dark ? p.ink : p.paper,
+      ),
     ),
     cardTheme: CardThemeData(
       color: p.paperDeep,
@@ -82,14 +86,17 @@ ThemeData buildTheme(ThemeChoice choice) {
     drawerTheme: DrawerThemeData(backgroundColor: p.paper),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: p.walnut,
-      contentTextStyle: text.bodyMedium!.copyWith(color: const Color(0xFFF4E9D2)),
+      contentTextStyle: text.bodyMedium!.copyWith(
+        color: const Color(0xFFF4E9D2),
+      ),
       behavior: SnackBarBehavior.floating,
     ),
   );
 }
 
 TextTheme _textTheme(CabinetPalette p) {
-  TextStyle display(double size, FontWeight w, {double spacing = 0}) => TextStyle(
+  TextStyle display(double size, FontWeight w, {double spacing = 0}) =>
+      TextStyle(
         fontFamily: kDisplayFont,
         fontSize: size,
         fontWeight: w,
@@ -97,14 +104,22 @@ TextTheme _textTheme(CabinetPalette p) {
         color: p.ink,
         height: 1.1,
       );
-  TextStyle body(double size, FontWeight w, {Color? color, double height = 1.35}) => TextStyle(
-        fontFamily: kBodyFont,
-        fontSize: size,
-        fontWeight: w,
-        color: color ?? p.ink,
-        height: height,
-        fontFeatures: const [FontFeature.liningFigures(), FontFeature.tabularFigures()],
-      );
+  TextStyle body(
+    double size,
+    FontWeight w, {
+    Color? color,
+    double height = 1.35,
+  }) => TextStyle(
+    fontFamily: kBodyFont,
+    fontSize: size,
+    fontWeight: w,
+    color: color ?? p.ink,
+    height: height,
+    fontFeatures: const [
+      FontFeature.liningFigures(),
+      FontFeature.tabularFigures(),
+    ],
+  );
   return TextTheme(
     displayLarge: display(44, FontWeight.w700, spacing: 0.5),
     displayMedium: display(36, FontWeight.w700, spacing: 0.5),

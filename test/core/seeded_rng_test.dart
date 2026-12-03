@@ -42,7 +42,10 @@ void main() {
     final a = SeededRng(5).fork(3);
     final b = SeededRng(5).fork(3);
     expect(a.nextInt(1 << 30), b.nextInt(1 << 30));
-    expect(SeededRng(5).fork(4).nextInt(1 << 30), isNot(SeededRng(5).fork(3).nextInt(1 << 30)));
+    expect(
+      SeededRng(5).fork(4).nextInt(1 << 30),
+      isNot(SeededRng(5).fork(3).nextInt(1 << 30)),
+    );
   });
 
   test('hash32 is stable and sensitive to input', () {
