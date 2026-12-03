@@ -26,10 +26,14 @@ class CabinetDrawer extends ConsumerWidget {
       Navigator.of(context).pop();
     }
 
-    Widget entry(IconData icon, String label, Section s) => ListTile(
+    // Explicit parchment: this context sits outside the drawer's own Theme.
+    final entryStyle = Theme.of(
+      context,
+    ).textTheme.titleSmall!.copyWith(color: kParchment);
+    Widget entry(String icon, String label, Section s) => ListTile(
       dense: true,
-      leading: Icon(icon, color: p.brassText),
-      title: Text(label, style: Theme.of(context).textTheme.titleSmall),
+      leading: BakedIcon(icon, size: 34, label: label),
+      title: Text(label, style: entryStyle),
       selected: section == s,
       selectedTileColor: p.brass.withValues(alpha: .15),
       onTap: () => go(s),
@@ -93,47 +97,47 @@ class CabinetDrawer extends ConsumerWidget {
                     padding: EdgeInsets.zero,
                     children: [
                       entry(
-                        Icons.dashboard_customize_rounded,
+                        'water_clock_5',
                         'Workshop Desk',
                         const Section(SectionKind.desk),
                       ),
                       entry(
-                        Icons.inventory_2_rounded,
+                        'storage_jar_5',
                         'Bank & Bazaar',
                         const Section(SectionKind.bank),
                       ),
                       entry(
-                        Icons.map_rounded,
+                        'chart_5',
                         'Atlas',
                         const Section(SectionKind.atlas),
                       ),
                       entry(
-                        Icons.route_rounded,
+                        'covered_wagon_3',
                         'Trade Networks',
                         const Section(SectionKind.networks),
                       ),
                       entry(
-                        Icons.shield_rounded,
+                        'player_vanguard',
                         'Expedition Force',
                         const Section(SectionKind.force),
                       ),
                       entry(
-                        Icons.menu_book_rounded,
+                        'ledger_4',
                         'Caravan Ledger',
                         const Section(SectionKind.ledger),
                       ),
                       entry(
-                        Icons.hub_rounded,
+                        'astrolabe_4',
                         'Doctrine Web',
                         const Section(SectionKind.doctrine),
                       ),
                       entry(
-                        Icons.account_balance_rounded,
+                        'mosaic_panel_4',
                         'Grand Wonders',
                         const Section(SectionKind.wonders),
                       ),
                       entry(
-                        Icons.workspace_premium_rounded,
+                        'signet_5',
                         'Achievements',
                         const Section(SectionKind.achievements),
                       ),
@@ -157,7 +161,7 @@ class CabinetDrawer extends ConsumerWidget {
                                   .copyWith(
                                     letterSpacing: 1.4,
                                     fontWeight: FontWeight.w800,
-                                    color: p.brassText,
+                                    color: kGold,
                                   ),
                             ),
                             children: [
@@ -196,15 +200,18 @@ class CabinetDrawer extends ConsumerWidget {
                                   ListTile(
                                     dense: true,
                                     visualDensity: VisualDensity.compact,
-                                    leading: Icon(
-                                      Icons.lock_outline_rounded,
-                                      color: p.inkSoft,
-                                      size: 22,
+                                    leading: const Opacity(
+                                      opacity: .3,
+                                      child: BakedIcon(
+                                        'paper_1',
+                                        size: 30,
+                                        label: '?',
+                                      ),
                                     ),
                                     title: Text(
                                       'Undiscovered',
                                       style: TextStyle(
-                                        color: p.inkSoft,
+                                        color: kParchment.withValues(alpha: .5),
                                         fontStyle: FontStyle.italic,
                                       ),
                                     ),
@@ -214,17 +221,17 @@ class CabinetDrawer extends ConsumerWidget {
                         ),
                       const BrassRule(),
                       entry(
-                        Icons.auto_stories_rounded,
+                        'skill_guild_archives',
                         'Compendium',
                         const Section(SectionKind.compendium),
                       ),
                       entry(
-                        Icons.tune_rounded,
+                        'quadrant_3',
                         'Settings',
                         const Section(SectionKind.settings),
                       ),
                       entry(
-                        Icons.info_outline_rounded,
+                        'compass_4',
                         'About',
                         const Section(SectionKind.about),
                       ),

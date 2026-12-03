@@ -12,8 +12,8 @@ User feedback (2026-12-03): the Material-styled shell "looks like a 1999 tools A
 
 ## Status
 - [x] 1 UI kit (art/blender/ui_kit.py, art/ui_pack.py)
-- [~] 2 scenes: art/blender/scenes.py — all 16 authored; exteriors relit (Standard view, softer sun), mine rebuilt as adit; final bake via `blender -b -P art/blender/scenes.py -- --frames 32 --samples 24` then `python art/scenes_pack.py`
+- [x] 2 scenes: art/blender/scenes.py — all 16 authored and baked (assets/scenes, ~2.4 MB); exteriors relit (Standard view, exposure −0.8), mine rebuilt as adit; re-bake via `blender -b -P art/blender/scenes.py -- --frames 32 --samples 24` then `python art/scenes_pack.py`
 - [x] 3 skin widgets (lib/features/skin/)
 - [x] 4 shell (top beam, bottom nav, leather drawer, backdrop)
 - [x] 5 screens: desk, skills hub, skill, bank, onboarding redesigned; others inherit skin via LedgerCard/ProgressRail/BrassRule + themed buttons; settings/about/compendium framed
-- [ ] 6 verify on emulator
+- [x] 6 verified on emulator (release APK): desk, skill, skills hub, bank, force battle, atlas, realm, drawer. Fixes found there: 9-slice min size for short panels, tube fill slice scale, banner space reserved up front (no nav jump → no accidental ad taps), drawer baked icons + parchment text, realm cards show faction captains.

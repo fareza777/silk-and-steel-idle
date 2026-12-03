@@ -80,23 +80,44 @@ class _AtlasScreenState extends ConsumerState<AtlasScreen> {
         return LedgerCard(
           highlight: open,
           onTap: open ? () => setState(() => _realm = r.id) : null,
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  Icon(
-                    r.isMaritime
-                        ? Icons.sailing_rounded
-                        : Icons.terrain_rounded,
-                    color: open ? p.brassText : p.paperEdge,
+                  Text(
+                    r.isMaritime ? 'SEA' : 'LAND',
+                    style: t.labelSmall?.copyWith(
+                      color: open ? p.brassText : p.paperEdge,
+                      letterSpacing: 1.4,
+                    ),
                   ),
                   const Spacer(),
                   Text('Lv ${r.minLevel}+', style: t.labelMedium),
                 ],
               ),
-              const Spacer(),
+              // The realm's leading faction captain, greyed until the realm opens.
+              Expanded(
+                child: Center(
+                  child: Opacity(
+                    opacity: open ? 1 : (known ? .55 : .3),
+                    child: ColorFiltered(
+                      colorFilter: open
+                          ? const ColorFilter.mode(
+                              Colors.transparent,
+                              BlendMode.dst,
+                            )
+                          : const ColorFilter.matrix(_greyscale),
+                      child: BakedIcon(
+                        'captain_${r.factions.first.name}',
+                        size: 76,
+                        label: r.name,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Text(known ? r.name : 'Uncharted', style: t.titleMedium),
               Text(
                 open
@@ -115,6 +136,13 @@ class _AtlasScreenState extends ConsumerState<AtlasScreen> {
     );
   }
 }
+
+const _greyscale = <double>[
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0.2126, 0.7152, 0.0722, 0, 0, //
+  0, 0, 0, 1, 0,
+];
 
 class _RealmView extends ConsumerWidget {
   const _RealmView({required this.realmId, required this.onBack});

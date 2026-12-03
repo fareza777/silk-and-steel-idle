@@ -9,6 +9,12 @@ import '../../core/monetization/ad_config.dart';
 /// navigation buttons. Collapses to nothing when ads are removed or fail.
 class BannerSlot extends ConsumerStatefulWidget {
   const BannerSlot({super.key});
+
+  /// Height held for the banner (50 dp ad + 8 dp padding) from the first frame,
+  /// so the nav never moves when the ad arrives; zero once ads are removed or
+  /// the request failed.
+  static double reservedHeight({required bool removed, required bool failed}) =>
+      removed || failed ? 0 : 58;
   @override
   ConsumerState<BannerSlot> createState() => _BannerSlotState();
 }
@@ -16,6 +22,7 @@ class BannerSlot extends ConsumerStatefulWidget {
 class _BannerSlotState extends ConsumerState<BannerSlot> {
   BannerAd? _ad;
   bool _loaded = false;
+  bool _failed = false;
 
   @override
   void initState() {
@@ -27,7 +34,10 @@ class _BannerSlotState extends ConsumerState<BannerSlot> {
         request: const AdRequest(),
         listener: BannerAdListener(
           onAdLoaded: (_) => setState(() => _loaded = true),
-          onAdFailedToLoad: (ad, _) => ad.dispose(),
+          onAdFailedToLoad: (ad, _) {
+            ad.dispose();
+            if (mounted) setState(() => _failed = true);
+          },
         ),
       )..load();
     }
@@ -42,15 +52,23 @@ class _BannerSlotState extends ConsumerState<BannerSlot> {
   @override
   Widget build(BuildContext context) {
     final removed = ref.watch(settingsProvider.select((s) => s.adsRemoved));
-    if (removed || !_loaded || _ad == null) return const SizedBox.shrink();
+    final height = BannerSlot.reservedHeight(
+      removed: removed || _ad == null,
+      failed: _failed,
+    );
+    if (height == 0) return const SizedBox.shrink();
     return SafeArea(
       top: false,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 4, bottom: 4),
-        child: SizedBox(
-          width: _ad!.size.width.toDouble(),
-          height: _ad!.size.height.toDouble(),
-          child: AdWidget(ad: _ad!),
+      child: SizedBox(
+        height: height,
+        child: Center(
+          child: _loaded
+              ? SizedBox(
+                  width: _ad!.size.width.toDouble(),
+                  height: _ad!.size.height.toDouble(),
+                  child: AdWidget(ad: _ad!),
+                )
+              : null,
         ),
       ),
     );

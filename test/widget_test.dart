@@ -43,6 +43,11 @@ void main() {
 
       await tester.tap(find.byTooltip('Open the cabinet'));
       await tester.pump(const Duration(milliseconds: 600));
+      await tester.scrollUntilVisible(
+        find.text('HARVEST'),
+        120,
+        scrollable: find.byType(Scrollable).last,
+      );
       expect(find.text('HARVEST'), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('COMBAT'),

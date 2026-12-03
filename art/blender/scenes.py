@@ -252,6 +252,7 @@ def exterior(sun_elev=35, sun_rot=-40, ground=(0.32, 0.25, 0.16), strength=0.9, 
     bg = wt.nodes["Background"]
     wt.links.new(sky.outputs["Color"], bg.inputs["Color"])
     bg.inputs["Strength"].default_value = 0.1 * strength
+    sc.view_settings.exposure = -0.8
     if not terrain:
         sun = bpy.data.lights.new("sun", "SUN")
         sun.energy, sun.color = 2.0 * strength, (1.0, 0.88, 0.72)
@@ -614,11 +615,9 @@ def windmill():
         b.parent = hub
         b.location = (b.location.x, b.location.y + 0.26, b.location.z - 0.72)
     spin(hub, axis=1, turns=-0.25)
-    rnd = random.Random(8)
-    for k in range(4):
-        cl = cb.sphere(f"cloud{k}", 1.2, loc=(rnd.uniform(-8, 4), 14, rnd.uniform(6, 9)), scale=(2.4, 1, 0.7))
-        cb.assign(cl, cb.solid(f"cloudm{k}", (0.95, 0.95, 0.95), 1.0, sss=0.3))
-        keys(cl, "location", [cl.location.x, cl.location.x + 2.0], index=0)
+    for o in objs:
+        if o.name.startswith("plinth"):
+            o.hide_render = True
     camera((0.5, -6.5, 2.0), (0, 1.0, 1.8), 34)
     render("windmill")
 
@@ -671,7 +670,8 @@ def battle(scene_id, sea=False):
     for k, x in enumerate((-3.5, 3.5)):
         pole = cb.assign(cb.cylinder(f"pole{k}", 0.04, 3, loc=(x, 2.5, 1.5)), B.mat("wood", 3))
         flag = cb.box(f"flag{k}", (1.2, 0.02, 0.7), loc=(x + 0.62, 2.5, 2.6))
-        flag.modifiers.new("sub", "SUBSURF").levels = 3
+        sub = flag.modifiers.new("sub", "SUBSURF")
+        sub.subdivision_type, sub.levels, sub.render_levels = "SIMPLE", 4, 4
         wv = flag.modifiers.new("wave", "WAVE")
         wv.use_y, wv.height, wv.width = False, 0.08, 0.6
         wv.speed = 0.6 / FRAMES * 2

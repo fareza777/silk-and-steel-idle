@@ -26,9 +26,15 @@ class Kit {
   /// A 9-slice decoration; [scale] is source px per logical px.
   static DecorationImage slice(String name, {double scale = 2.6}) {
     final (size, s) = nine[name]!;
+    // centerSlice is in logical pixels, i.e. after dividing by [scale].
     return DecorationImage(
       image: AssetImage(a(name)),
-      centerSlice: Rect.fromLTRB(s, s, size.width - s, size.height - s),
+      centerSlice: Rect.fromLTRB(
+        s / scale,
+        s / scale,
+        (size.width - s) / scale,
+        (size.height - s) / scale,
+      ),
       scale: scale,
       filterQuality: FilterQuality.medium,
     );
@@ -154,11 +160,15 @@ class SkinPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final useLeather = leather ?? isDarkSkin(context);
+    const scale = 3.0;
+    // Below twice the slice inset the 9-slice borders fold over each other.
+    final minSide = 2 * Kit.nine['panel_parchment']!.$2 / scale + 1;
     final panel = Container(
+      constraints: BoxConstraints(minHeight: minSide, minWidth: minSide),
       decoration: BoxDecoration(
         image: Kit.slice(
           useLeather ? 'panel_leather' : 'panel_parchment',
-          scale: 3.0,
+          scale: scale,
         ),
         boxShadow: glow
             ? [
@@ -401,7 +411,11 @@ class ProgressTube extends StatelessWidget {
                   child: color == null
                       ? DecoratedBox(
                           decoration: BoxDecoration(
-                            image: Kit.slice('tube_fill', scale: 70 / height),
+                            // The fill is 60% of the tube height; size its slices to that.
+                            image: Kit.slice(
+                              'tube_fill',
+                              scale: 70 / (height * .6),
+                            ),
                           ),
                         )
                       : DecoratedBox(
