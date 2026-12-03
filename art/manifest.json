@@ -11356,106 +11356,770 @@
    "name": "Deep-Ocean Crossing"
   }
  ],
- "enemyIcons": [
-  "captain_armadaBlockadeFleet",
-  "captain_blackBannerSyndicate",
-  "captain_highlandSiegeMasters",
-  "captain_ironPassClan",
-  "captain_monsoonSeaCorsairs",
-  "captain_redSandRaiders",
-  "captain_steppeHorseLords",
-  "commander_armadaBlockadeFleet",
-  "commander_blackBannerSyndicate",
-  "commander_highlandSiegeMasters",
-  "commander_ironPassClan",
-  "commander_monsoonSeaCorsairs",
-  "commander_redSandRaiders",
-  "commander_steppeHorseLords",
-  "fort_harbour_chain",
-  "fort_outer_gate",
-  "module_land_1",
-  "module_land_2",
-  "module_land_3",
-  "module_land_4",
-  "module_sea_1",
-  "module_sea_2",
-  "module_sea_3",
-  "module_sea_4",
-  "unit_armadaBlockadeFleet_broadside_deck",
-  "unit_armadaBlockadeFleet_chain_barge",
-  "unit_armadaBlockadeFleet_coastal_galley",
-  "unit_armadaBlockadeFleet_escort_sambuq",
-  "unit_armadaBlockadeFleet_ghurab",
-  "unit_armadaBlockadeFleet_harbour_battery",
-  "unit_armadaBlockadeFleet_marines",
-  "unit_armadaBlockadeFleet_war_baghlah",
-  "unit_blackBannerSyndicate_banner_guard",
-  "unit_blackBannerSyndicate_crossbow_company",
-  "unit_blackBannerSyndicate_duelist",
-  "unit_blackBannerSyndicate_free_lance",
-  "unit_blackBannerSyndicate_pike_company",
-  "unit_blackBannerSyndicate_sapper",
-  "unit_blackBannerSyndicate_sellsword",
-  "unit_blackBannerSyndicate_sergeant",
-  "unit_blackBannerSyndicate_shield_wall",
-  "unit_highlandSiegeMasters_ballista",
-  "unit_highlandSiegeMasters_bastion_pike",
-  "unit_highlandSiegeMasters_engineer_guard",
-  "unit_highlandSiegeMasters_fort_warden",
-  "unit_highlandSiegeMasters_mangonel",
-  "unit_highlandSiegeMasters_naft",
-  "unit_highlandSiegeMasters_rampart_xbow",
-  "unit_highlandSiegeMasters_sapper",
-  "unit_highlandSiegeMasters_sling_engine",
-  "unit_ironPassClan_axeman",
-  "unit_ironPassClan_crossbowman",
-  "unit_ironPassClan_gate_warden",
-  "unit_ironPassClan_halberdier",
-  "unit_ironPassClan_hammerer",
-  "unit_ironPassClan_pikeman",
-  "unit_ironPassClan_sergeant",
-  "unit_ironPassClan_shieldman",
-  "unit_ironPassClan_slinger",
-  "unit_monsoonSeaCorsairs_corsair_dhow",
-  "unit_monsoonSeaCorsairs_cutlass",
-  "unit_monsoonSeaCorsairs_deck_xbow",
-  "unit_monsoonSeaCorsairs_fire_raft",
-  "unit_monsoonSeaCorsairs_grapplers",
-  "unit_monsoonSeaCorsairs_raider_galley",
-  "unit_monsoonSeaCorsairs_reef_pilot",
-  "unit_monsoonSeaCorsairs_swift_sambuq",
-  "unit_redSandRaiders_archer",
-  "unit_redSandRaiders_camel_rider",
-  "unit_redSandRaiders_horse_archer",
-  "unit_redSandRaiders_javelineer",
-  "unit_redSandRaiders_lancer",
-  "unit_redSandRaiders_scout",
-  "unit_redSandRaiders_shield_bearer",
-  "unit_redSandRaiders_skirmisher",
-  "unit_redSandRaiders_swordsman",
-  "unit_steppeHorseLords_cataphract",
-  "unit_steppeHorseLords_herd_guard",
-  "unit_steppeHorseLords_horse_archer",
-  "unit_steppeHorseLords_lancer",
-  "unit_steppeHorseLords_lasso_rider",
-  "unit_steppeHorseLords_mounted_bowman",
-  "unit_steppeHorseLords_outrider",
-  "unit_steppeHorseLords_scout_rider",
-  "warlord_canyon_citadels",
-  "warlord_cedar_highlands",
-  "warlord_coral_archipelago",
-  "warlord_deep_ocean",
-  "warlord_dunes",
-  "warlord_frost_peaks",
-  "warlord_iron_mountains",
-  "warlord_monsoon_sea",
-  "warlord_obsidian_passes",
-  "warlord_pearl_gulf",
-  "warlord_rivers",
-  "warlord_salt_flats",
-  "warlord_silk_terraces",
-  "warlord_spice_straits",
-  "warlord_steppe",
-  "warlord_storm_cape"
+ "units": [
+  {
+   "key": "unit_redSandRaiders_skirmisher",
+   "faction": "redSandRaiders",
+   "role": "skirmisher",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_redSandRaiders_javelineer",
+   "faction": "redSandRaiders",
+   "role": "skirmisher",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_redSandRaiders_archer",
+   "faction": "redSandRaiders",
+   "role": "archer",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_redSandRaiders_camel_rider",
+   "faction": "redSandRaiders",
+   "role": "cavalry",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_redSandRaiders_swordsman",
+   "faction": "redSandRaiders",
+   "role": "skirmisher",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_redSandRaiders_scout",
+   "faction": "redSandRaiders",
+   "role": "skirmisher",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_redSandRaiders_horse_archer",
+   "faction": "redSandRaiders",
+   "role": "cavalry",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_redSandRaiders_shield_bearer",
+   "faction": "redSandRaiders",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_redSandRaiders_lancer",
+   "faction": "redSandRaiders",
+   "role": "cavalry",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_shieldman",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_halberdier",
+   "faction": "ironPassClan",
+   "role": "polearm",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_axeman",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_crossbowman",
+   "faction": "ironPassClan",
+   "role": "archer",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_pikeman",
+   "faction": "ironPassClan",
+   "role": "polearm",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_sergeant",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_slinger",
+   "faction": "ironPassClan",
+   "role": "skirmisher",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_hammerer",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_ironPassClan_gate_warden",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_steppeHorseLords_horse_archer",
+   "faction": "steppeHorseLords",
+   "role": "cavalry",
+   "rank": "elite",
+   "naval": false
+  },
+  {
+   "key": "unit_steppeHorseLords_lancer",
+   "faction": "steppeHorseLords",
+   "role": "cavalry",
+   "rank": "elite",
+   "naval": false
+  },
+  {
+   "key": "unit_steppeHorseLords_outrider",
+   "faction": "steppeHorseLords",
+   "role": "cavalry",
+   "rank": "elite",
+   "naval": false
+  },
+  {
+   "key": "unit_steppeHorseLords_mounted_bowman",
+   "faction": "steppeHorseLords",
+   "role": "archer",
+   "rank": "elite",
+   "naval": false
+  },
+  {
+   "key": "unit_steppeHorseLords_lasso_rider",
+   "faction": "steppeHorseLords",
+   "role": "cavalry",
+   "rank": "elite",
+   "naval": false
+  },
+  {
+   "key": "unit_steppeHorseLords_cataphract",
+   "faction": "steppeHorseLords",
+   "role": "vanguard",
+   "rank": "elite",
+   "naval": false
+  },
+  {
+   "key": "unit_steppeHorseLords_herd_guard",
+   "faction": "steppeHorseLords",
+   "role": "skirmisher",
+   "rank": "elite",
+   "naval": false
+  },
+  {
+   "key": "unit_steppeHorseLords_scout_rider",
+   "faction": "steppeHorseLords",
+   "role": "skirmisher",
+   "rank": "elite",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_sellsword",
+   "faction": "blackBannerSyndicate",
+   "role": "skirmisher",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_shield_wall",
+   "faction": "blackBannerSyndicate",
+   "role": "vanguard",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_pike_company",
+   "faction": "blackBannerSyndicate",
+   "role": "polearm",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_crossbow_company",
+   "faction": "blackBannerSyndicate",
+   "role": "archer",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_sergeant",
+   "faction": "blackBannerSyndicate",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_free_lance",
+   "faction": "blackBannerSyndicate",
+   "role": "cavalry",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_sapper",
+   "faction": "blackBannerSyndicate",
+   "role": "siege",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_banner_guard",
+   "faction": "blackBannerSyndicate",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_blackBannerSyndicate_duelist",
+   "faction": "blackBannerSyndicate",
+   "role": "skirmisher",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_sapper",
+   "faction": "highlandSiegeMasters",
+   "role": "siege",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_mangonel",
+   "faction": "highlandSiegeMasters",
+   "role": "siege",
+   "rank": "veteran",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_ballista",
+   "faction": "highlandSiegeMasters",
+   "role": "siege",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_engineer_guard",
+   "faction": "highlandSiegeMasters",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_rampart_xbow",
+   "faction": "highlandSiegeMasters",
+   "role": "archer",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_naft",
+   "faction": "highlandSiegeMasters",
+   "role": "siege",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_sling_engine",
+   "faction": "highlandSiegeMasters",
+   "role": "siege",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_bastion_pike",
+   "faction": "highlandSiegeMasters",
+   "role": "polearm",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_highlandSiegeMasters_fort_warden",
+   "faction": "highlandSiegeMasters",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false
+  },
+  {
+   "key": "unit_monsoonSeaCorsairs_corsair_dhow",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_monsoonSeaCorsairs_grapplers",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_monsoonSeaCorsairs_deck_xbow",
+   "faction": "monsoonSeaCorsairs",
+   "role": "archer",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_monsoonSeaCorsairs_cutlass",
+   "faction": "monsoonSeaCorsairs",
+   "role": "skirmisher",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_monsoonSeaCorsairs_raider_galley",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_monsoonSeaCorsairs_swift_sambuq",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_monsoonSeaCorsairs_fire_raft",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_monsoonSeaCorsairs_reef_pilot",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_armadaBlockadeFleet_coastal_galley",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "veteran",
+   "naval": true
+  },
+  {
+   "key": "unit_armadaBlockadeFleet_war_baghlah",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "veteran",
+   "naval": true
+  },
+  {
+   "key": "unit_armadaBlockadeFleet_chain_barge",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "veteran",
+   "naval": true
+  },
+  {
+   "key": "unit_armadaBlockadeFleet_broadside_deck",
+   "faction": "armadaBlockadeFleet",
+   "role": "archer",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_armadaBlockadeFleet_marines",
+   "faction": "armadaBlockadeFleet",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_armadaBlockadeFleet_harbour_battery",
+   "faction": "armadaBlockadeFleet",
+   "role": "siege",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_armadaBlockadeFleet_ghurab",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "unit_armadaBlockadeFleet_escort_sambuq",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true
+  },
+  {
+   "key": "captain_redSandRaiders",
+   "faction": "redSandRaiders",
+   "role": "vanguard",
+   "rank": "captain",
+   "naval": false
+  },
+  {
+   "key": "fort_outer_gate",
+   "faction": "ironPassClan",
+   "role": "siege",
+   "rank": "fortification",
+   "naval": false
+  },
+  {
+   "key": "commander_redSandRaiders",
+   "faction": "redSandRaiders",
+   "role": "vanguard",
+   "rank": "siegeBoss",
+   "naval": false
+  },
+  {
+   "key": "warlord_dunes",
+   "faction": "redSandRaiders",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "module_land_1",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "warlordModule",
+   "naval": false
+  },
+  {
+   "key": "module_land_2",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "warlordModule",
+   "naval": false
+  },
+  {
+   "key": "module_land_3",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "warlordModule",
+   "naval": false
+  },
+  {
+   "key": "module_land_4",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "warlordModule",
+   "naval": false
+  },
+  {
+   "key": "captain_blackBannerSyndicate",
+   "faction": "blackBannerSyndicate",
+   "role": "vanguard",
+   "rank": "captain",
+   "naval": false
+  },
+  {
+   "key": "commander_blackBannerSyndicate",
+   "faction": "blackBannerSyndicate",
+   "role": "vanguard",
+   "rank": "siegeBoss",
+   "naval": false
+  },
+  {
+   "key": "warlord_rivers",
+   "faction": "redSandRaiders",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "warlord_salt_flats",
+   "faction": "redSandRaiders",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "captain_ironPassClan",
+   "faction": "ironPassClan",
+   "role": "skirmisher",
+   "rank": "captain",
+   "naval": false
+  },
+  {
+   "key": "captain_highlandSiegeMasters",
+   "faction": "highlandSiegeMasters",
+   "role": "siege",
+   "rank": "captain",
+   "naval": false
+  },
+  {
+   "key": "commander_ironPassClan",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "siegeBoss",
+   "naval": false
+  },
+  {
+   "key": "commander_highlandSiegeMasters",
+   "faction": "highlandSiegeMasters",
+   "role": "vanguard",
+   "rank": "siegeBoss",
+   "naval": false
+  },
+  {
+   "key": "warlord_cedar_highlands",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "captain_monsoonSeaCorsairs",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "captain",
+   "naval": true
+  },
+  {
+   "key": "fort_harbour_chain",
+   "faction": "armadaBlockadeFleet",
+   "role": "siege",
+   "rank": "fortification",
+   "naval": true
+  },
+  {
+   "key": "commander_monsoonSeaCorsairs",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "siegeBoss",
+   "naval": true
+  },
+  {
+   "key": "warlord_spice_straits",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "warlord",
+   "naval": true
+  },
+  {
+   "key": "module_sea_1",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "warlordModule",
+   "naval": true
+  },
+  {
+   "key": "module_sea_2",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "warlordModule",
+   "naval": true
+  },
+  {
+   "key": "module_sea_3",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "warlordModule",
+   "naval": true
+  },
+  {
+   "key": "module_sea_4",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "warlordModule",
+   "naval": true
+  },
+  {
+   "key": "warlord_silk_terraces",
+   "faction": "blackBannerSyndicate",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "warlord_coral_archipelago",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "warlord",
+   "naval": true
+  },
+  {
+   "key": "captain_steppeHorseLords",
+   "faction": "steppeHorseLords",
+   "role": "skirmisher",
+   "rank": "captain",
+   "naval": false
+  },
+  {
+   "key": "commander_steppeHorseLords",
+   "faction": "steppeHorseLords",
+   "role": "vanguard",
+   "rank": "siegeBoss",
+   "naval": false
+  },
+  {
+   "key": "warlord_steppe",
+   "faction": "steppeHorseLords",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "captain_armadaBlockadeFleet",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "captain",
+   "naval": true
+  },
+  {
+   "key": "commander_armadaBlockadeFleet",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "siegeBoss",
+   "naval": true
+  },
+  {
+   "key": "warlord_pearl_gulf",
+   "faction": "monsoonSeaCorsairs",
+   "role": "vessel",
+   "rank": "warlord",
+   "naval": true
+  },
+  {
+   "key": "warlord_iron_mountains",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "warlord_monsoon_sea",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "warlord",
+   "naval": true
+  },
+  {
+   "key": "warlord_canyon_citadels",
+   "faction": "highlandSiegeMasters",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "warlord_obsidian_passes",
+   "faction": "highlandSiegeMasters",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "warlord_storm_cape",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "warlord",
+   "naval": true
+  },
+  {
+   "key": "warlord_frost_peaks",
+   "faction": "ironPassClan",
+   "role": "vanguard",
+   "rank": "warlord",
+   "naval": false
+  },
+  {
+   "key": "warlord_deep_ocean",
+   "faction": "armadaBlockadeFleet",
+   "role": "vessel",
+   "rank": "warlord",
+   "naval": true
+  },
+  {
+   "key": "player_vanguard",
+   "faction": "player",
+   "role": "vanguard",
+   "rank": "regular",
+   "naval": false,
+   "medic": false
+  },
+  {
+   "key": "player_skirmisher",
+   "faction": "player",
+   "role": "skirmisher",
+   "rank": "regular",
+   "naval": false,
+   "medic": false
+  },
+  {
+   "key": "player_polearm",
+   "faction": "player",
+   "role": "polearm",
+   "rank": "regular",
+   "naval": false,
+   "medic": false
+  },
+  {
+   "key": "player_archer",
+   "faction": "player",
+   "role": "archer",
+   "rank": "regular",
+   "naval": false,
+   "medic": false
+  },
+  {
+   "key": "player_medic",
+   "faction": "player",
+   "role": "archer",
+   "rank": "regular",
+   "naval": false,
+   "medic": true
+  },
+  {
+   "key": "player_siege",
+   "faction": "player",
+   "role": "siege",
+   "rank": "regular",
+   "naval": false,
+   "medic": false
+  },
+  {
+   "key": "player_vessel",
+   "faction": "player",
+   "role": "vessel",
+   "rank": "regular",
+   "naval": true,
+   "medic": false
+  },
+  {
+   "key": "player_cavalry",
+   "faction": "player",
+   "role": "cavalry",
+   "rank": "regular",
+   "naval": false,
+   "medic": false
+  }
  ]
 }

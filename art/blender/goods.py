@@ -360,8 +360,8 @@ OILS = [(0.7, 0.55, 0.15), (0.8, 0.6, 0.2), (0.9, 0.4, 0.45), (0.7, 0.3, 0.1), (
 
 
 def build_entry(e):
-    key, band = e["key"], e["band"]
-    if e["category"] == "raw" and key.startswith("raw_"):
+    key, band = e["key"], e.get("band", 4)
+    if e.get("category") == "raw" and key.startswith("raw_"):
         skill, t = key[4:].rsplit("_", 1)
         return raw(skill, int(t))
     if key.startswith("loot_"):

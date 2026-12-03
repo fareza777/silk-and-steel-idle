@@ -16,7 +16,7 @@ import cabinet as cb  # noqa: E402
 import kit as K  # noqa: E402
 
 BUILDER_MODULES = [arms]
-for name in ("armour", "goods", "works"):
+for name in ("armour", "goods", "works", "units"):
     try:
         BUILDER_MODULES.append(__import__(name))
     except ImportError:
@@ -33,9 +33,9 @@ def opt(flag, default):
 
 
 def build(entry):
-    fam = entry["family"] or entry["key"]
+    fam = entry.get("family") or entry["key"]
     for mod in BUILDER_MODULES:
-        res = mod.build(fam, entry["band"]) if hasattr(mod, "build") else None
+        res = mod.build(fam, entry.get("band", 4)) if hasattr(mod, "build") else None
         if res is None and hasattr(mod, "build_entry"):
             res = mod.build_entry(entry)
         if res is not None:
