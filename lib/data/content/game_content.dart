@@ -48,7 +48,9 @@ class GameContent {
   }) : _skills = {for (final s in skills) s.id: s},
        _items = {for (final i in items) i.id: i},
        _zones = {for (final z in zones) z.id: z},
-       _enemies = {for (final e in enemies) e.id: e};
+       _enemies = {for (final e in enemies) e.id: e},
+       _actions = {for (final a in gatherActions) a.id: a},
+       _recipes = {for (final r in recipes) r.id: r};
 
   final List<SkillDef> skills;
   final List<ItemDef> items;
@@ -67,6 +69,15 @@ class GameContent {
   final Map<String, ItemDef> _items;
   final Map<String, ZoneDef> _zones;
   final Map<String, EnemyDef> _enemies;
+  final Map<String, GatherActionDef> _actions;
+  final Map<String, RecipeDef> _recipes;
+
+  GatherActionDef action(String id) =>
+      _actions[id] ?? (throw ArgumentError.value(id, 'id', 'unknown action'));
+  RecipeDef recipe(String id) =>
+      _recipes[id] ?? (throw ArgumentError.value(id, 'id', 'unknown recipe'));
+  GatherActionDef? actionOrNull(String id) => _actions[id];
+  RecipeDef? recipeOrNull(String id) => _recipes[id];
 
   SkillDef skill(String id) =>
       _skills[id] ?? (throw ArgumentError.value(id, 'id', 'unknown skill'));

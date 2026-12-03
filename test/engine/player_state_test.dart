@@ -24,14 +24,27 @@ void main() {
       flags: {'layer.1'},
       rewardedOfflineTokens: 1,
       slots: [
-        const SlotState(index: 0, kind: ActivityKind.gather, targetId: 'action.forestry.t01', progressMs: 1500,
-            carry: {'double': .4}, stopReason: null),
+        const SlotState(
+          index: 0,
+          kind: ActivityKind.gather,
+          targetId: 'action.forestry.t01',
+          progressMs: 1500,
+          carry: {'double': .4},
+          stopReason: null,
+        ),
         const SlotState(index: 1, kind: ActivityKind.idle),
         const SlotState(index: 2, kind: ActivityKind.idle),
-        const SlotState(index: 3, kind: ActivityKind.craft, targetId: 'recipe.ref.plank.t01', stopReason: 'Out of logs'),
+        const SlotState(
+          index: 3,
+          kind: ActivityKind.craft,
+          targetId: 'recipe.ref.plank.t01',
+          stopReason: 'Out of logs',
+        ),
       ],
     );
-    final back = PlayerState.fromJson(jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>);
+    final back = PlayerState.fromJson(
+      jsonDecode(jsonEncode(s.toJson())) as Map<String, Object?>,
+    );
     expect(back.toJson(), s.toJson());
   });
 

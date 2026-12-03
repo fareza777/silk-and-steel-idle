@@ -43,38 +43,38 @@ class SlotState {
     String? stopReason,
     bool clearStop = false,
     bool clearTarget = false,
-  }) =>
-      SlotState(
-        index: index,
-        kind: kind ?? this.kind,
-        targetId: clearTarget ? null : (targetId ?? this.targetId),
-        progressMs: progressMs ?? this.progressMs,
-        carry: carry ?? this.carry,
-        stopReason: clearStop ? null : (stopReason ?? this.stopReason),
-      );
+  }) => SlotState(
+    index: index,
+    kind: kind ?? this.kind,
+    targetId: clearTarget ? null : (targetId ?? this.targetId),
+    progressMs: progressMs ?? this.progressMs,
+    carry: carry ?? this.carry,
+    stopReason: clearStop ? null : (stopReason ?? this.stopReason),
+  );
 
   /// A cleared slot of the same index.
   SlotState cleared() => SlotState(index: index, kind: ActivityKind.idle);
 
   Map<String, Object?> toJson() => {
-        'index': index,
-        'kind': kind.name,
-        if (targetId != null) 'targetId': targetId,
-        'progressMs': progressMs,
-        if (carry.isNotEmpty) 'carry': carry,
-        if (stopReason != null) 'stopReason': stopReason,
-      };
+    'index': index,
+    'kind': kind.name,
+    if (targetId != null) 'targetId': targetId,
+    'progressMs': progressMs,
+    if (carry.isNotEmpty) 'carry': carry,
+    if (stopReason != null) 'stopReason': stopReason,
+  };
 
   factory SlotState.fromJson(Map<String, Object?> j) => SlotState(
-        index: (j['index'] as num?)?.toInt() ?? 0,
-        kind: ActivityKind.values.asNameMap()[j['kind']] ?? ActivityKind.idle,
-        targetId: j['targetId'] as String?,
-        progressMs: (j['progressMs'] as num?)?.toInt() ?? 0,
-        carry: {
-          for (final e in ((j['carry'] as Map?) ?? const {}).entries) e.key as String: (e.value as num).toDouble(),
-        },
-        stopReason: j['stopReason'] as String?,
-      );
+    index: (j['index'] as num?)?.toInt() ?? 0,
+    kind: ActivityKind.values.asNameMap()[j['kind']] ?? ActivityKind.idle,
+    targetId: j['targetId'] as String?,
+    progressMs: (j['progressMs'] as num?)?.toInt() ?? 0,
+    carry: {
+      for (final e in ((j['carry'] as Map?) ?? const {}).entries)
+        e.key as String: (e.value as num).toDouble(),
+    },
+    stopReason: j['stopReason'] as String?,
+  );
 }
 
 class PlayerState {
@@ -93,20 +93,21 @@ class PlayerState {
   });
 
   factory PlayerState.fresh(int nowMs) => PlayerState(
-        lastSimMs: nowMs,
-        silver: kStartingSilver,
-        skillXp: const {},
-        masteryXp: const {},
-        masteryPool: const {},
-        bank: const {},
-        slots: List.unmodifiable([
-          for (var i = 0; i < kStartingSlots; i++) SlotState(index: i, kind: ActivityKind.idle),
-        ]),
-        unlockedSlots: kStartingSlots,
-        counters: const {},
-        flags: const {},
-        rewardedOfflineTokens: 0,
-      );
+    lastSimMs: nowMs,
+    silver: kStartingSilver,
+    skillXp: const {},
+    masteryXp: const {},
+    masteryPool: const {},
+    bank: const {},
+    slots: List.unmodifiable([
+      for (var i = 0; i < kStartingSlots; i++)
+        SlotState(index: i, kind: ActivityKind.idle),
+    ]),
+    unlockedSlots: kStartingSlots,
+    counters: const {},
+    flags: const {},
+    rewardedOfflineTokens: 0,
+  );
 
   /// Simulated up to this instant (ms since epoch).
   final int lastSimMs;
@@ -141,7 +142,10 @@ class PlayerState {
     final next = Map<String, int>.of(bank);
     for (final e in delta.entries) {
       final v = (next[e.key] ?? 0) + e.value;
-      if (v < 0) throw StateError('Not enough ${e.key}: have ${next[e.key] ?? 0}, need ${-e.value}');
+      if (v < 0)
+        throw StateError(
+          'Not enough ${e.key}: have ${next[e.key] ?? 0}, need ${-e.value}',
+        );
       if (v == 0) {
         next.remove(e.key);
       } else {
@@ -176,42 +180,43 @@ class PlayerState {
     Map<String, int>? counters,
     Set<String>? flags,
     int? rewardedOfflineTokens,
-  }) =>
-      PlayerState(
-        lastSimMs: lastSimMs ?? this.lastSimMs,
-        silver: silver ?? this.silver,
-        skillXp: skillXp ?? this.skillXp,
-        masteryXp: masteryXp ?? this.masteryXp,
-        masteryPool: masteryPool ?? this.masteryPool,
-        bank: bank ?? this.bank,
-        slots: slots ?? this.slots,
-        unlockedSlots: unlockedSlots ?? this.unlockedSlots,
-        counters: counters ?? this.counters,
-        flags: flags ?? this.flags,
-        rewardedOfflineTokens: rewardedOfflineTokens ?? this.rewardedOfflineTokens,
-      );
+  }) => PlayerState(
+    lastSimMs: lastSimMs ?? this.lastSimMs,
+    silver: silver ?? this.silver,
+    skillXp: skillXp ?? this.skillXp,
+    masteryXp: masteryXp ?? this.masteryXp,
+    masteryPool: masteryPool ?? this.masteryPool,
+    bank: bank ?? this.bank,
+    slots: slots ?? this.slots,
+    unlockedSlots: unlockedSlots ?? this.unlockedSlots,
+    counters: counters ?? this.counters,
+    flags: flags ?? this.flags,
+    rewardedOfflineTokens: rewardedOfflineTokens ?? this.rewardedOfflineTokens,
+  );
 
   Map<String, Object?> toJson() => {
-        'lastSimMs': lastSimMs,
-        'silver': silver,
-        'skillXp': skillXp,
-        'masteryXp': masteryXp,
-        'masteryPool': masteryPool,
-        'bank': bank,
-        'slots': [for (final s in slots) s.toJson()],
-        'unlockedSlots': unlockedSlots,
-        'counters': counters,
-        'flags': (flags.toList()..sort()),
-        'rewardedOfflineTokens': rewardedOfflineTokens,
-      };
+    'lastSimMs': lastSimMs,
+    'silver': silver,
+    'skillXp': skillXp,
+    'masteryXp': masteryXp,
+    'masteryPool': masteryPool,
+    'bank': bank,
+    'slots': [for (final s in slots) s.toJson()],
+    'unlockedSlots': unlockedSlots,
+    'counters': counters,
+    'flags': (flags.toList()..sort()),
+    'rewardedOfflineTokens': rewardedOfflineTokens,
+  };
 
   /// Tolerant reader: missing keys fall back to a fresh state.
   factory PlayerState.fromJson(Map<String, Object?> j, {int nowMs = 0}) {
     final fresh = PlayerState.fresh(nowMs);
     Map<String, int> ints(Object? m) => Map.unmodifiable({
-          for (final e in ((m as Map?) ?? const {}).entries) e.key as String: (e.value as num).toInt(),
-        });
-    final unlocked = ((j['unlockedSlots'] as num?)?.toInt() ?? kStartingSlots).clamp(kStartingSlots, kMaxSlots);
+      for (final e in ((m as Map?) ?? const {}).entries)
+        e.key as String: (e.value as num).toInt(),
+    });
+    final unlocked = ((j['unlockedSlots'] as num?)?.toInt() ?? kStartingSlots)
+        .clamp(kStartingSlots, kMaxSlots);
     final slotsJson = (j['slots'] as List?) ?? const [];
     final slots = [
       for (var i = 0; i < unlocked; i++)
@@ -229,7 +234,9 @@ class PlayerState {
       slots: List.unmodifiable(slots),
       unlockedSlots: unlocked,
       counters: ints(j['counters']),
-      flags: Set.unmodifiable({for (final f in (j['flags'] as List?) ?? const []) f as String}),
+      flags: Set.unmodifiable({
+        for (final f in (j['flags'] as List?) ?? const []) f as String,
+      }),
       rewardedOfflineTokens: (j['rewardedOfflineTokens'] as num?)?.toInt() ?? 0,
     );
   }
