@@ -461,17 +461,25 @@ class WonderStageDef {
     required this.costs,
     required this.bonusKey,
     required this.bonusValue,
+    required this.requiredSkillId,
+    required this.requiredLevel,
   });
   final int stage;
   final List<ItemStack> costs;
   final String bonusKey;
   final int bonusValue;
 
+  /// Skill whose level gates this stage (cycles through all 48 skills).
+  final String requiredSkillId;
+  final int requiredLevel;
+
   Map<String, Object?> toJson() => {
     'stage': stage,
     'costs': [for (final c in costs) c.toJson()],
     'bonusKey': bonusKey,
     'bonusValue': bonusValue,
+    'requiredSkillId': requiredSkillId,
+    'requiredLevel': requiredLevel,
   };
 }
 
