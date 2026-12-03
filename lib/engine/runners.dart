@@ -272,7 +272,11 @@ SlotOutcome _run(
     poolGained: pool,
     completions: total,
     counters: total > 0
-        ? {w.isGather ? 'itemsGathered' : 'itemsCrafted': produced}
+        ? {
+            w.isGather ? 'itemsGathered' : 'itemsCrafted': produced,
+            if (!w.isGather && c.item(w.output.itemId).familyId != null)
+              'crafted.${c.item(w.output.itemId).familyId}': total,
+          }
         : const {},
     missingItemId: missing,
   );

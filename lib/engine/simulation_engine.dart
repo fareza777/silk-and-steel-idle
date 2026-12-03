@@ -4,6 +4,7 @@ import '../core/math/xp_curve.dart';
 import '../data/content/game_content.dart';
 import '../data/content/models/defs.dart';
 import 'bonuses.dart';
+import 'meta/progression.dart';
 import 'runners.dart';
 import 'state/player_state.dart';
 
@@ -145,6 +146,13 @@ PlayerState _apply(PlayerState s, SlotOutcome out, GameContent c) {
   if (out.xp.isNotEmpty) {
     final xp = Map<String, int>.of(next.skillXp);
     out.xp.forEach((k, v) => xp[k] = (xp[k] ?? 0) + v);
+    // Management skills learn from all the work their outposts host.
+    final gained = out.xp.values.fold<int>(0, (a, v) => a + v);
+    kPassiveXp.forEach((skill, share) {
+      if (!out.xp.containsKey(skill)) {
+        xp[skill] = (xp[skill] ?? 0) + (gained * share).floor();
+      }
+    });
     next = next.copyWith(skillXp: Map.unmodifiable(xp));
   }
   if (out.masteryId != null && out.completions > 0) {
