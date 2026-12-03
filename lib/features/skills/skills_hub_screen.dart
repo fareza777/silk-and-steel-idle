@@ -88,11 +88,7 @@ class _SkillsHubScreenState extends ConsumerState<SkillsHubScreen> {
                     : Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Icon(
-                            Icons.lock_rounded,
-                            color: palette(context).brassText,
-                            size: 30,
-                          ),
+                          Glyph('lock', size: 36),
                           const SizedBox(height: 6),
                           Text(
                             'Undiscovered',

@@ -94,15 +94,9 @@ class _SkillScreenState extends ConsumerState<SkillScreen> {
                               ),
                               child: Column(
                                 children: [
-                                  Icon(
-                                    level >= s.unlockLevel
-                                        ? Icons.verified_rounded
-                                        : Icons.lock_outline_rounded,
-                                    size: 18,
-                                    color: level >= s.unlockLevel
-                                        ? palette(context).success
-                                        : kInkSoft,
-                                  ),
+                                  level >= s.unlockLevel
+                                      ? Glyph('check', size: 24)
+                                      : Glyph('lock', size: 24, dim: true),
                                   Text(
                                     s.name,
                                     maxLines: 1,
@@ -306,11 +300,7 @@ class _WorkTile extends ConsumerWidget {
                 ),
                 if (!blocked)
                   running
-                      ? Icon(
-                          Icons.autorenew_rounded,
-                          color: p.verdigris,
-                          size: 30,
-                        )
+                      ? Glyph('refresh', size: 34)
                       : SkinButton(
                           label: 'Assign',
                           onPressed: () => _assign(context, ref),

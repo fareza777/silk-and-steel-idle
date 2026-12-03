@@ -4,6 +4,7 @@ import 'package:in_app_review/in_app_review.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../common/cabinet_ui.dart';
+import '../skin/skin.dart';
 
 const String kAppVersion = '1.0.0';
 const String kPlayUrl =
@@ -49,7 +50,7 @@ class AboutScreen extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.star_rate_rounded),
+                icon: Glyph('star', size: 24),
                 label: const Text('Rate'),
                 onPressed: () async {
                   final r = InAppReview.instance;
@@ -64,7 +65,7 @@ class AboutScreen extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: OutlinedButton.icon(
-                icon: const Icon(Icons.share_rounded),
+                icon: Glyph('share', size: 24),
                 label: const Text('Share'),
                 onPressed: () => SharePlus.instance.share(
                   ShareParams(

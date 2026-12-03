@@ -14,6 +14,7 @@ import '../../core/save/save_repository.dart';
 import '../../core/theme/palettes.dart';
 import '../../engine/state/player_state.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/skin.dart';
 
 const String kPrivacyPolicyUrl =
     'https://f7developer.github.io/privacy/silk-and-steel';
@@ -68,7 +69,7 @@ class SettingsScreen extends ConsumerWidget {
         const BrassRule(label: 'Purchases'),
         ListTile(
           dense: true,
-          leading: const Icon(Icons.block_rounded),
+          leading: Glyph('block', size: 30),
           title: Text(
             s.adsRemoved
                 ? 'Ads removed — thank you'
@@ -83,7 +84,7 @@ class SettingsScreen extends ConsumerWidget {
         ),
         ListTile(
           dense: true,
-          leading: const Icon(Icons.restore_rounded),
+          leading: const BakedIcon('inlaid_casket_4', size: 34),
           title: const Text('Restore purchases'),
           onTap: () async {
             await ref.read(iapProvider).restore();
@@ -101,14 +102,14 @@ class SettingsScreen extends ConsumerWidget {
         const BrassRule(label: 'Save ledger'),
         ListTile(
           dense: true,
-          leading: const Icon(Icons.ios_share_rounded),
+          leading: const BakedIcon('paper_3', size: 34),
           title: const Text('Export save'),
           subtitle: const Text('A JSON backup you can keep anywhere'),
           onTap: () => _export(context, ref),
         ),
         ListTile(
           dense: true,
-          leading: const Icon(Icons.file_open_rounded),
+          leading: const BakedIcon('ledger_2', size: 34),
           title: const Text('Import save'),
           subtitle: const Text(
             'Replaces the current game; the old one is kept as a backup',
@@ -118,7 +119,7 @@ class SettingsScreen extends ConsumerWidget {
         const BrassRule(label: 'Legal'),
         ListTile(
           dense: true,
-          leading: const Icon(Icons.privacy_tip_outlined),
+          leading: const BakedIcon('guild_seal_3', size: 34),
           title: const Text('Privacy policy'),
           onTap: () => launchUrl(
             Uri.parse(kPrivacyPolicyUrl),

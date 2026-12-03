@@ -5,6 +5,7 @@ import '../../app/app_services.dart';
 import '../../app/game_controller.dart';
 import '../../data/db/app_database.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/skin.dart';
 
 /// Search every generated entry: items, enemies, zones, wonders…
 class CompendiumScreen extends ConsumerStatefulWidget {
@@ -49,11 +50,14 @@ class _CompendiumScreenState extends ConsumerState<CompendiumScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(14, 10, 14, 0),
           child: TextField(
-            decoration: const InputDecoration(
-              prefixIcon: Icon(Icons.search_rounded),
+            decoration: InputDecoration(
+              prefixIcon: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Glyph('search', size: 24),
+              ),
               hintText: 'Search the compendium',
               isDense: true,
-              border: OutlineInputBorder(),
+              border: const OutlineInputBorder(),
             ),
             onChanged: (v) {
               _query = v;
@@ -61,28 +65,16 @@ class _CompendiumScreenState extends ConsumerState<CompendiumScreen> {
             },
           ),
         ),
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            children: [
-              for (final e in _kinds.entries)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text(e.value),
-                    selected: _kind == e.key,
-                    onSelected: (_) {
-                      _kind = e.key;
-                      _search();
-                    },
-                  ),
-                ),
-            ],
-          ),
+        const SizedBox(height: 6),
+        SkinTabs(
+          labels: _kinds.values.toList(),
+          selected: _kinds.keys.toList().indexOf(_kind),
+          onSelect: (i) {
+            _kind = _kinds.keys.elementAt(i);
+            _search();
+          },
         ),
+        const SizedBox(height: 6),
         Expanded(
           child: FutureBuilder<List<ContentEntry>>(
             future: _results,

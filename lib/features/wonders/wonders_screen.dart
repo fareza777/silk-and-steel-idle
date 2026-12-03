@@ -20,11 +20,7 @@ class WondersScreen extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.account_balance_rounded,
-              size: 72,
-              color: palette(context).paperEdge,
-            ),
+            const BakedIcon('mosaic_panel_4', size: 96),
             const SizedBox(height: 12),
             Text('Grand Wonders', style: t.headlineSmall),
             const BrassRule(),

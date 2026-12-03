@@ -209,7 +209,7 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
             ),
             IconButton(
               tooltip: 'Stop',
-              icon: Icon(Icons.close_rounded, color: palette(context).lacquer),
+              icon: Glyph('close', size: 30),
               onPressed: () => ref.read(gameProvider.notifier).stop(slot.index),
             ),
           ],

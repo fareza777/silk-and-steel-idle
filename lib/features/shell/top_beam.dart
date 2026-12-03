@@ -10,8 +10,11 @@ import '../skin/skin.dart';
 
 /// The carved walnut beam across the top of every page.
 class TopBeam extends ConsumerWidget {
-  const TopBeam({super.key, required this.title});
+  const TopBeam({super.key, required this.title, this.onBack});
   final String title;
+
+  /// When set, the leading button goes back instead of opening the drawer.
+  final VoidCallback? onBack;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,11 +46,17 @@ class TopBeam extends ConsumerWidget {
       child: Row(
         children: [
           Builder(
-            builder: (c) => IconButton(
-              tooltip: 'Open the cabinet',
-              icon: const Icon(Icons.menu_rounded, color: kGold, size: 28),
-              onPressed: () => Scaffold.of(c).openDrawer(),
-            ),
+            builder: (c) => onBack != null
+                ? IconButton(
+                    tooltip: 'Back',
+                    icon: Glyph('back', size: 34),
+                    onPressed: onBack,
+                  )
+                : IconButton(
+                    tooltip: 'Open the cabinet',
+                    icon: Glyph('menu', size: 34),
+                    onPressed: () => Scaffold.of(c).openDrawer(),
+                  ),
           ),
           Tooltip(
             message: 'Total level',

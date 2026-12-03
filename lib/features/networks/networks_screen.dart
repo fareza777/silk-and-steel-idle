@@ -9,6 +9,7 @@ import '../../engine/meta/progression.dart';
 import '../../engine/state/player_state.dart';
 import '../../engine/trade/networks.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/skin.dart';
 
 /// Build and run automated caravans (land) and convoys (sea).
 class NetworksScreen extends ConsumerStatefulWidget {
@@ -34,11 +35,7 @@ class _NetworksScreenState extends ConsumerState<NetworksScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.route_rounded,
-              size: 72,
-              color: palette(context).paperEdge,
-            ),
+            const BakedIcon('covered_wagon_3', size: 96),
             Text('Trade Networks', style: t.headlineSmall),
             const BrassRule(),
             Narrative(
@@ -82,23 +79,12 @@ class _NetworksScreenState extends ConsumerState<NetworksScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
       children: [
-        SegmentedButton<bool>(
-          segments: [
-            const ButtonSegment(
-              value: false,
-              label: Text('Land caravan'),
-              icon: Icon(Icons.agriculture_rounded),
-            ),
-            ButtonSegment(
-              value: true,
-              label: const Text('Sea convoy'),
-              icon: const Icon(Icons.sailing_rounded),
-              enabled: s.flags.contains('layer.3'),
-            ),
-          ],
-          selected: {_sea},
-          onSelectionChanged: (v) => setState(() {
-            _sea = v.first;
+        SkinTabs(
+          labels: const ['Land caravan', 'Sea convoy'],
+          enabled: [true, s.flags.contains('layer.3')],
+          selected: _sea ? 1 : 0,
+          onSelect: (i) => setState(() {
+            _sea = i == 1;
             _realm = _vessel = null;
           }),
         ),
@@ -210,7 +196,7 @@ class _NetworksScreenState extends ConsumerState<NetworksScreen> {
                 ),
                 subtitle: Text('Slot ${slot.index + 1}'),
                 trailing: IconButton(
-                  icon: const Icon(Icons.stop_circle_outlined),
+                  icon: Glyph('stop', size: 30),
                   onPressed: () =>
                       ref.read(gameProvider.notifier).stop(slot.index),
                 ),

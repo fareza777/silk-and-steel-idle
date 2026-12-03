@@ -43,14 +43,13 @@ class LedgerScreen extends ConsumerWidget {
                   child: Column(
                     children: [
                       Text('Day $d', style: t.labelSmall),
-                      Icon(
+                      BakedIcon(
                         d == 7
-                            ? Icons.hourglass_bottom_rounded
+                            ? 'water_clock_5'
                             : (d.isEven
-                                  ? Icons.inventory_2_rounded
-                                  : Icons.toll_rounded),
-                        size: 20,
-                        color: p.brassText,
+                                  ? 'storage_jar_5'
+                                  : 'raw_highland_mining_08'),
+                        size: 26,
                       ),
                     ],
                   ),

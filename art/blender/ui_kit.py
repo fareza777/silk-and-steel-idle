@@ -404,10 +404,52 @@ def drawer():
     render("drawer")
 
 
+# Control glyphs: Material Icons outlines (Apache 2.0) used only as silhouettes,
+# extruded and bevelled into brass relief with a soft cast shadow.
+ICON_FONT = os.environ.get(
+    "ICON_FONT", "C:/flutter/bin/cache/artifacts/material_fonts/materialicons-regular.otf")
+GLYPHS = {
+    "back": 0xF572, "close": 0xF647, "chevron": 0xF63B, "add": 0xF537, "remove": 0xF00EB,
+    "search": 0xF013D, "menu": 0xF8B6, "lock": 0xF889, "check": 0xF026E, "ring": 0xF00D8,
+    "refresh": 0xF59E, "star": 0xF01D3, "share": 0xF016A, "stop": 0xF3E9, "flag": 0xF768,
+    "sun": 0xF02AE, "snow": 0xF516, "leaf": 0xF6F2, "flower": 0xF86C, "block": 0xF5BE,
+}
+
+
+def glyph(name, code):
+    stage(192, 192, samples=48, light=1.4)
+    # Flat metal faces mirror what is behind the camera: give them a warm sky.
+    top = bpy.data.lights.new("top", "AREA")
+    top.energy, top.color, top.size = 170, (1.0, 0.8, 0.5), 8
+    top_o = bpy.data.objects.new("top", top)
+    bpy.context.scene.collection.objects.link(top_o)
+    top_o.location = (-1.5, 1.5, 26)
+    # AgX bleaches bright brass to beige; Standard keeps the gold saturated.
+    bpy.context.scene.view_settings.view_transform = "Standard"
+    bpy.context.scene.view_settings.look = "None"
+    font = bpy.data.fonts.load(ICON_FONT, check_existing=True)
+    curve = bpy.data.curves.new(f"g_{name}", "FONT")
+    curve.font, curve.body, curve.size = font, chr(code), 1.5
+    curve.extrude, curve.bevel_depth, curve.bevel_resolution = 0.05, 0.022, 3
+    obj = bpy.data.objects.new(f"g_{name}", curve)
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.update()
+    lo = [min(c[i] for c in obj.bound_box) for i in range(3)]
+    hi = [max(c[i] for c in obj.bound_box) for i in range(3)]
+    obj.location = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, 0.08)
+    cb.assign(obj, cb.metal("glyph_brass", (1.0, 0.76, 0.34), 0.2, wear=0.05))
+    render(f"glyph_{name}")
+
+
+def glyphs():
+    for name, code in GLYPHS.items():
+        glyph(name, code)
+
+
 ALL = {
     "panel_parchment": panel_parchment, "panel_leather": panel_leather, "panel_note": panel_note, "beam_top": beam_top,
     "nav_bar": nav_bar, "buttons": buttons, "well": well, "well_round": well_round, "tube": tube, "tabs": tabs,
-    "medallions": medallions, "divider": divider, "badge": badge, "drawer": drawer,
+    "medallions": medallions, "divider": divider, "badge": badge, "drawer": drawer, "glyphs": glyphs,
     "bg_desk": lambda: backdrop("bg_desk", 1.0), "bg_desk_dark": lambda: backdrop("bg_desk_dark", 0.35),
 }
 

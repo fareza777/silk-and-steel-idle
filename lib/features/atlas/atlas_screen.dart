@@ -10,6 +10,7 @@ import '../../engine/state/player_state.dart';
 import '../../engine/combat/force_state.dart';
 import '../common/cabinet_ui.dart';
 import '../skin/stages.dart';
+import '../skin/skin.dart';
 
 /// The continental & maritime atlas: realms, then their zones.
 class AtlasScreen extends ConsumerStatefulWidget {
@@ -182,10 +183,7 @@ class _RealmView extends ConsumerWidget {
           ),
         Row(
           children: [
-            IconButton(
-              onPressed: onBack,
-              icon: const Icon(Icons.arrow_back_rounded),
-            ),
+            IconButton(onPressed: onBack, icon: Glyph('back', size: 30)),
             Expanded(child: Text(r.name, style: t.headlineSmall)),
           ],
         ),
@@ -273,8 +271,7 @@ class _ZoneTile extends ConsumerWidget {
                 },
                 child: const Text('March'),
               ),
-            if (running)
-              Icon(Icons.flag_rounded, color: palette(context).verdigris),
+            if (running) Glyph('flag', size: 30),
           ],
         ),
       ),

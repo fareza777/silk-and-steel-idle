@@ -24,6 +24,7 @@ import 'bottom_nav.dart';
 import 'top_beam.dart';
 import 'navigation.dart';
 import 'offline_report_dialog.dart';
+import '../common/cabinet_ui.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -45,7 +46,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         showDialog<void>(
           context: context,
           builder: (c) => AlertDialog(
-            icon: const Icon(Icons.explore_rounded, size: 48),
+            icon: const BakedIcon('compass_4', size: 64),
             title: Text(e.title, textAlign: TextAlign.center),
             content: Text(
               e.body,
@@ -117,9 +118,19 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       SectionKind.settings => ('Settings', const SettingsScreen()),
       SectionKind.about => ('About', const AboutScreen()),
     };
-    const sheets = {SectionKind.settings, SectionKind.about, SectionKind.compendium};
+    const sheets = {
+      SectionKind.settings,
+      SectionKind.about,
+      SectionKind.compendium,
+    };
     final framed = sheets.contains(section.kind)
-        ? Padding(padding: const EdgeInsets.fromLTRB(8, 8, 8, 4), child: SkinPanel(padding: const EdgeInsets.fromLTRB(8, 14, 8, 8), child: body))
+        ? Padding(
+            padding: const EdgeInsets.fromLTRB(8, 8, 8, 4),
+            child: SkinPanel(
+              padding: const EdgeInsets.fromLTRB(8, 14, 8, 8),
+              child: body,
+            ),
+          )
         : body;
     return PopScope(
       canPop: section.kind == SectionKind.desk,

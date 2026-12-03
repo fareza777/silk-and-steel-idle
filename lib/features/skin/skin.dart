@@ -243,6 +243,52 @@ class _PressableState extends State<_Pressable> {
   );
 }
 
+/// Baked brass control glyph (art/blender/ui_kit.py `glyphs` → assets/ui).
+class Glyph extends StatelessWidget {
+  Glyph(this.name, {super.key, this.size = 28, this.dim = false})
+    : assert(names.contains(name), 'no baked glyph "$name"');
+
+  static const names = [
+    'add',
+    'back',
+    'block',
+    'check',
+    'chevron',
+    'close',
+    'flag',
+    'flower',
+    'leaf',
+    'lock',
+    'menu',
+    'refresh',
+    'remove',
+    'ring',
+    'search',
+    'share',
+    'snow',
+    'star',
+    'stop',
+    'sun',
+  ];
+
+  final String name;
+  final double size;
+
+  /// Faded, for locked or empty states.
+  final bool dim;
+
+  @override
+  Widget build(BuildContext context) => Opacity(
+    opacity: dim ? .45 : 1,
+    child: Image.asset(
+      Kit.a('glyph_$name'),
+      width: size,
+      height: size,
+      filterQuality: FilterQuality.medium,
+    ),
+  );
+}
+
 enum SkinButtonStyle { lacquer, verdigris, brass }
 
 /// Baked lacquer/brass plaque button.
@@ -259,7 +305,9 @@ class SkinButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
   final SkinButtonStyle style;
-  final IconData? icon;
+
+  /// Optional [Glyph] name shown before the label.
+  final String? icon;
   final double height;
   final bool expand;
 
@@ -278,7 +326,7 @@ class SkinButton extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 18, color: fg),
+            Glyph(icon!, size: 24),
             const SizedBox(width: 6),
           ],
           Flexible(

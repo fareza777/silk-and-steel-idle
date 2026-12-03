@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/game_controller.dart';
 import '../../engine/meta/progression.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/skin.dart';
 
 class AchievementsScreen extends ConsumerStatefulWidget {
   const AchievementsScreen({super.key});
@@ -35,7 +36,6 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
     final done = all.where((a) => s.flags.contains(a.id)).length;
     final shown = all.where((a) => _groupOf(a.id) == _group).toList();
     final t = Theme.of(context).textTheme;
-    final p = palette(context);
     return Column(
       children: [
         Padding(
@@ -48,25 +48,12 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
             ],
           ),
         ),
-        SizedBox(
-          height: 44,
-          child: ListView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            children: [
-              for (final e in _groups.entries)
-                Padding(
-                  padding: const EdgeInsets.only(right: 6),
-                  child: ChoiceChip(
-                    visualDensity: VisualDensity.compact,
-                    label: Text(e.value),
-                    selected: _group == e.key,
-                    onSelected: (_) => setState(() => _group = e.key),
-                  ),
-                ),
-            ],
-          ),
+        SkinTabs(
+          labels: _groups.values.toList(),
+          selected: _groups.keys.toList().indexOf(_group),
+          onSelect: (i) => setState(() => _group = _groups.keys.elementAt(i)),
         ),
+        const SizedBox(height: 6),
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
@@ -85,12 +72,9 @@ class _AchievementsScreenState extends ConsumerState<AchievementsScreen> {
                   ),
                   child: Row(
                     children: [
-                      Icon(
-                        got
-                            ? Icons.workspace_premium_rounded
-                            : Icons.radio_button_unchecked_rounded,
-                        color: got ? p.brassText : p.paperEdge,
-                      ),
+                      got
+                          ? const BakedIcon('signet_5', size: 32)
+                          : Glyph('ring', size: 28, dim: true),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Column(

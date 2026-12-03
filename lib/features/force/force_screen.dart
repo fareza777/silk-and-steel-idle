@@ -10,6 +10,8 @@ import '../../engine/combat/force_state.dart';
 import '../../engine/meta/progression.dart';
 import '../common/cabinet_ui.dart';
 import '../skin/stages.dart';
+import '../skin/skin.dart';
+import '../shell/top_beam.dart';
 
 class ForceScreen extends ConsumerWidget {
   const ForceScreen({super.key});
@@ -20,7 +22,6 @@ class ForceScreen extends ConsumerWidget {
     final content = ref.watch(contentProvider);
     final t = Theme.of(context).textTheme;
     final cap = forceCap(s);
-    final p = palette(context);
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
       children: [
@@ -83,7 +84,7 @@ class ForceScreen extends ConsumerWidget {
                             ],
                           ),
                         ),
-                        Icon(Icons.chevron_right_rounded, color: p.brassText),
+                        Glyph('chevron', size: 26),
                       ],
                     ),
                   ),
@@ -93,7 +94,7 @@ class ForceScreen extends ConsumerWidget {
           ),
         if (s.force.units.length < cap)
           OutlinedButton.icon(
-            icon: const Icon(Icons.person_add_alt_1_rounded),
+            icon: const BakedIcon('formation_standard_3', size: 28),
             label: Text('Recruit a unit (${formatQty(recruitCost(s))} silver)'),
             onPressed: s.silver >= recruitCost(s)
                 ? () => _recruit(context, ref)
@@ -153,72 +154,98 @@ class _UnitGearPage extends ConsumerWidget {
     final t = Theme.of(context).textTheme;
     final ctl = ref.read(gameProvider.notifier);
     return Scaffold(
-      appBar: AppBar(title: Text(u.role.label)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(14),
+      backgroundColor: const Color(0xFF1A0F08),
+      body: CabinetBackdrop(
+        child: Column(
           children: [
-            Row(
-              children: [
-                BakedIcon(u.role.iconKey, size: 88, label: u.role.label),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButton<UnitRole>(
-                    value: u.role,
-                    isExpanded: true,
-                    items: [
-                      for (final r in UnitRole.values)
-                        DropdownMenuItem(value: r, child: Text(r.label)),
-                    ],
-                    onChanged: (r) => ctl.setUnitRole(index, r!),
-                  ),
-                ),
-              ],
+            TopBeam(
+              title: u.role.label,
+              onBack: () => Navigator.of(context).pop(),
             ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              icon: const Icon(Icons.auto_fix_high_rounded),
-              label: const Text('Equip best from the bank'),
-              onPressed: () => ctl.autoEquipUnit(index),
-            ),
-            const BrassRule(label: 'Eighteen slots'),
-            GridView.count(
-              crossAxisCount: 3,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 6,
-              crossAxisSpacing: 6,
-              childAspectRatio: .95,
-              children: [
-                for (final slot in GearSlot.values)
-                  LedgerCard(
-                    padding: const EdgeInsets.all(4),
-                    onTap: () => _pick(context, ref, slot),
-                    child: Column(
+            Expanded(
+              child: SafeArea(
+                top: false,
+                child: ListView(
+                  padding: const EdgeInsets.all(14),
+                  children: [
+                    Row(
                       children: [
-                        Expanded(
-                          child: u.gear[slot] == null
-                              ? Icon(
-                                  Icons.add_rounded,
-                                  color: palette(context).paperEdge,
-                                  size: 34,
-                                )
-                              : BakedIcon(
-                                  content.item(u.gear[slot]!).iconKey,
-                                  size: 58,
-                                  label: content.item(u.gear[slot]!).name,
-                                ),
+                        BakedIcon(
+                          u.role.iconKey,
+                          size: 88,
+                          label: u.role.label,
                         ),
-                        Text(
-                          slot.label,
-                          style: t.labelSmall,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: DropdownButton<UnitRole>(
+                            value: u.role,
+                            isExpanded: true,
+                            items: [
+                              for (final r in UnitRole.values)
+                                DropdownMenuItem(
+                                  value: r,
+                                  child: Text(r.label),
+                                ),
+                            ],
+                            onChanged: (r) => ctl.setUnitRole(index, r!),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-              ],
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      icon: const BakedIcon('fittings_4', size: 26),
+                      label: const Text('Equip best from the bank'),
+                      onPressed: () => ctl.autoEquipUnit(index),
+                    ),
+                    const BrassRule(label: 'Eighteen slots'),
+                    GridView.count(
+                      crossAxisCount: 3,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      mainAxisSpacing: 6,
+                      crossAxisSpacing: 6,
+                      childAspectRatio: .95,
+                      children: [
+                        for (final slot in GearSlot.values)
+                          LedgerCard(
+                            // Clear the panel's corner brackets.
+                            padding: const EdgeInsets.fromLTRB(10, 8, 10, 14),
+                            onTap: () => _pick(context, ref, slot),
+                            child: Column(
+                              children: [
+                                Expanded(
+                                  child: u.gear[slot] == null
+                                      ? Center(
+                                          child: Glyph(
+                                            'add',
+                                            size: 38,
+                                            dim: true,
+                                          ),
+                                        )
+                                      : BakedIcon(
+                                          content.item(u.gear[slot]!).iconKey,
+                                          size: 58,
+                                          label: content
+                                              .item(u.gear[slot]!)
+                                              .name,
+                                        ),
+                                ),
+                                Text(
+                                  slot.label,
+                                  style: t.labelSmall,
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         ),
@@ -246,7 +273,7 @@ class _UnitGearPage extends ConsumerWidget {
             ),
             if (s.force.units[index].gear[slot] != null)
               ListTile(
-                leading: const Icon(Icons.remove_circle_outline_rounded),
+                leading: Glyph('remove', size: 30),
                 title: const Text('Unequip'),
                 onTap: () => Navigator.pop(c, ''),
               ),

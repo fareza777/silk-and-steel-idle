@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../common/cabinet_ui.dart';
 
 const Color kF7Background = Color(0xFF07060C);
 
@@ -67,11 +68,8 @@ class _GameSplashState extends State<GameSplash>
                     'assets/brand/emblem.webp',
                     width: 220,
                     height: 220,
-                    errorBuilder: (_, _, _) => const Icon(
-                      Icons.explore_rounded,
-                      size: 120,
-                      color: brass,
-                    ),
+                    errorBuilder: (_, _, _) =>
+                        const BakedIcon('compass_4', size: 120),
                   ),
                   const SizedBox(height: 18),
                   const Text(
