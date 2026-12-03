@@ -43,10 +43,12 @@ void main() {
     'all harvest skills gather, refining/crafting are artisan, combat skills fight',
     () {
       for (final s in skills) {
-        if (s.pillar == Pillar.harvest)
+        if (s.pillar == Pillar.harvest) {
           expect(s.kind, SkillKind.gathering, reason: s.id);
-        if (s.pillar == Pillar.refining || s.pillar == Pillar.crafting)
+        }
+        if (s.pillar == Pillar.refining || s.pillar == Pillar.crafting) {
           expect(s.kind, SkillKind.artisan, reason: s.id);
+        }
       }
       expect(skills.where((s) => s.kind == SkillKind.combat), hasLength(7));
     },
