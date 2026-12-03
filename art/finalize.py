@@ -31,8 +31,19 @@ SKILL_ICON = {
 }
 
 
+def feather(img, margin=.14):
+    """Fade alpha towards the frame so baked shadows never end in a hard edge."""
+    import numpy as np
+    a = np.asarray(img.convert("RGBA")).astype(np.float32)
+    h, w = a.shape[:2]
+    y, x = np.mgrid[0:h, 0:w]
+    d = np.minimum(np.minimum(x, w - 1 - x), np.minimum(y, h - 1 - y)) / (margin * min(w, h))
+    a[..., 3] *= np.clip(d, 0, 1) ** 1.5
+    return Image.fromarray(a.astype(np.uint8), "RGBA")
+
+
 def save_webp(img, path, px=ICON_PX):
-    img = img.convert("RGBA")
+    img = feather(img)
     bbox = img.getbbox()
     if bbox:  # trim empty margins, keep it square and centred
         img = img.crop(bbox)
@@ -58,12 +69,17 @@ def medallion(icon, px=ICON_PX):
     glow = Image.new("RGBA", (s, s))
     ImageDraw.Draw(glow).ellipse((s * .18, s * .12, s * .82, s * .6), fill=(255, 255, 255, 40))
     m.alpha_composite(glow.filter(ImageFilter.GaussianBlur(s * .05)))
-    ic = icon.convert("RGBA")
+    ic = feather(icon)
     if ic.getbbox():
         ic = ic.crop(ic.getbbox())
     k = s * .64 / max(ic.size)
     ic = ic.resize((int(ic.width * k), int(ic.height * k)), Image.LANCZOS)
-    m.alpha_composite(ic, ((s - ic.width) // 2, (s - ic.height) // 2))
+    layer = Image.new("RGBA", (s, s))
+    layer.alpha_composite(ic, ((s - ic.width) // 2, (s - ic.height) // 2))
+    disc = Image.new("L", (s, s))
+    ImageDraw.Draw(disc).ellipse((s * .1, s * .1, s * .9, s * .9), fill=255)
+    layer.putalpha(Image.composite(layer.getchannel("A"), Image.new("L", (s, s)), disc))
+    m.alpha_composite(layer)
     return m.resize((px, px), Image.LANCZOS)
 
 
