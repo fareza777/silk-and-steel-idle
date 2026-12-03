@@ -1,6 +1,8 @@
 /// The player's whole game state: immutable, JSON-serialisable.
 library;
 
+import '../combat/force_state.dart';
+
 const int kStartingSlots = 4;
 const int kMaxSlots = 20;
 const int kStartingSilver = 250;
@@ -90,6 +92,7 @@ class PlayerState {
     required this.counters,
     required this.flags,
     required this.rewardedOfflineTokens,
+    this.force = const ForceState(units: []),
   });
 
   factory PlayerState.fresh(int nowMs) => PlayerState(
@@ -107,6 +110,7 @@ class PlayerState {
     counters: const {},
     flags: const {},
     rewardedOfflineTokens: 0,
+    force: ForceState.initial(),
   );
 
   /// Simulated up to this instant (ms since epoch).
@@ -131,6 +135,9 @@ class PlayerState {
 
   /// Rewarded-ad tokens that each extend the next offline cap by 2 h.
   final int rewardedOfflineTokens;
+
+  /// The expedition force and its battle orders.
+  final ForceState force;
 
   int qty(String itemId) => bank[itemId] ?? 0;
   int xpOf(String skillId) => skillXp[skillId] ?? 0;
@@ -163,6 +170,13 @@ class PlayerState {
     return copyWith(counters: Map.unmodifiable(next));
   }
 
+  PlayerState addXp(Map<String, int> delta) {
+    if (delta.isEmpty) return this;
+    final next = Map<String, int>.of(skillXp);
+    delta.forEach((k, v) => next[k] = (next[k] ?? 0) + v);
+    return copyWith(skillXp: Map.unmodifiable(next));
+  }
+
   PlayerState withSlot(SlotState slot) {
     final next = [...slots];
     next[slot.index] = slot;
@@ -181,6 +195,7 @@ class PlayerState {
     Map<String, int>? counters,
     Set<String>? flags,
     int? rewardedOfflineTokens,
+    ForceState? force,
   }) => PlayerState(
     lastSimMs: lastSimMs ?? this.lastSimMs,
     silver: silver ?? this.silver,
@@ -193,6 +208,7 @@ class PlayerState {
     counters: counters ?? this.counters,
     flags: flags ?? this.flags,
     rewardedOfflineTokens: rewardedOfflineTokens ?? this.rewardedOfflineTokens,
+    force: force ?? this.force,
   );
 
   Map<String, Object?> toJson() => {
@@ -207,6 +223,7 @@ class PlayerState {
     'counters': counters,
     'flags': (flags.toList()..sort()),
     'rewardedOfflineTokens': rewardedOfflineTokens,
+    'force': force.toJson(),
   };
 
   /// Tolerant reader: missing keys fall back to a fresh state.
@@ -239,6 +256,7 @@ class PlayerState {
         for (final f in (j['flags'] as List?) ?? const []) f as String,
       }),
       rewardedOfflineTokens: (j['rewardedOfflineTokens'] as num?)?.toInt() ?? 0,
+      force: ForceState.fromJson(j['force']),
     );
   }
 }

@@ -4,6 +4,7 @@ import '../core/math/xp_curve.dart';
 import '../data/content/game_content.dart';
 import '../data/content/models/defs.dart';
 import 'bonuses.dart';
+import 'combat/zone_runner.dart';
 import 'state/player_state.dart';
 
 /// The starting realm is always accessible.
@@ -77,6 +78,7 @@ SlotOutcome runSlot(
       b,
       _Work.craft(c.recipe(slot.targetId!), c),
     ),
+    ActivityKind.combat => runCombat(s, slot, dtMs, c),
     _ => SlotOutcome(slot: slot),
   };
 }

@@ -4,6 +4,7 @@ import '../core/math/xp_curve.dart';
 import '../data/content/game_content.dart';
 import '../data/content/models/defs.dart';
 import 'bonuses.dart';
+import 'combat/zone_runner.dart';
 import 'meta/progression.dart';
 import 'runners.dart';
 import 'state/player_state.dart';
@@ -143,6 +144,10 @@ SkillDef _skillOf(SlotState slot, GameContent c) => switch (slot.kind) {
 
 PlayerState _apply(PlayerState s, SlotOutcome out, GameContent c) {
   var next = s.addItems(out.items).addCounters(out.counters).withSlot(out.slot);
+  final combatSilver = out.counters['silver.combat'] ?? 0;
+  if (combatSilver > 0) {
+    next = next.copyWith(silver: next.silver + combatSilver);
+  }
   if (out.xp.isNotEmpty) {
     final xp = Map<String, int>.of(next.skillXp);
     out.xp.forEach((k, v) => xp[k] = (xp[k] ?? 0) + v);
@@ -194,6 +199,13 @@ PlayerState startActivity(
       final r =
           c.recipeOrNull(targetId) ?? (throw ArgumentError('Unknown recipe.'));
       return (r.skillId, r.level, null);
+    }(),
+    ActivityKind.combat => () {
+      final z =
+          c.zoneOrNull(targetId) ?? (throw ArgumentError('Unknown zone.'));
+      final why = zoneBlocker(s, z, c);
+      if (why != null) throw ArgumentError(why);
+      return ('skill.grand_command', 1, null);
     }(),
     _ => throw ArgumentError('${kind.name} is started from its own screen.'),
   };

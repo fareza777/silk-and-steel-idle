@@ -77,6 +77,7 @@ class GameContent {
   RecipeDef recipe(String id) =>
       _recipes[id] ?? (throw ArgumentError.value(id, 'id', 'unknown recipe'));
   GatherActionDef? actionOrNull(String id) => _actions[id];
+  ZoneDef? zoneOrNull(String id) => _zones[id];
   RecipeDef? recipeOrNull(String id) => _recipes[id];
 
   SkillDef skill(String id) =>
