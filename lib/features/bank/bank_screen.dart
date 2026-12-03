@@ -156,7 +156,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                           children: [
                             Text(item.name, style: t.titleLarge),
                             Text(
-                              'Tier ${item.tier} · owned ${formatQty(qty)} · ${item.value} silver each',
+                              'Tier ${item.tier} · owned ${formatQty(qty)} · ${ref.read(gameProvider.notifier).priceOf(item.id)} silver each this week',
                               style: t.bodySmall,
                             ),
                           ],
@@ -206,7 +206,7 @@ class _BankScreenState extends ConsumerState<BankScreen> {
                         );
                       },
                       child: Text(
-                        'Sell $sellQty for ${formatQty(item.value * sellQty)} silver',
+                        'Sell $sellQty for ${formatQty(ref.read(gameProvider.notifier).priceOf(item.id) * sellQty)} silver',
                       ),
                     ),
                   ),

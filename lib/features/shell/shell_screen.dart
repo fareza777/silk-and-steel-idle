@@ -4,6 +4,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/app_services.dart';
 import '../../app/game_controller.dart';
 import '../about/about_screen.dart';
+import '../achievements/achievements_screen.dart';
+import '../doctrine/doctrine_screen.dart';
+import '../ledger/ledger_screen.dart';
+import '../wonders/wonders_screen.dart';
 import '../bank/bank_screen.dart';
 import '../compendium/compendium_screen.dart';
 import '../desk/desk_screen.dart';
@@ -28,6 +32,39 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeReport());
   }
 
+  void _showEvents() {
+    if (!mounted) return;
+    for (final e in ref.read(gameProvider.notifier).takeEvents()) {
+      if (e.major) {
+        showDialog<void>(
+          context: context,
+          builder: (c) => AlertDialog(
+            icon: const Icon(Icons.explore_rounded, size: 48),
+            title: Text(e.title, textAlign: TextAlign.center),
+            content: Text(
+              e.body,
+              textAlign: TextAlign.center,
+              style: Theme.of(c).textTheme.titleMedium,
+            ),
+            actions: [
+              FilledButton(
+                onPressed: () => Navigator.pop(c),
+                child: const Text('Onward'),
+              ),
+            ],
+          ),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('${e.title} — ${e.body}'),
+            duration: const Duration(seconds: 3),
+          ),
+        );
+      }
+    }
+  }
+
   void _maybeReport() {
     final r = ref.read(gameProvider).offline;
     if (r == null || !mounted) return;
@@ -39,6 +76,11 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
   Widget build(BuildContext context) {
     ref.listen(gameProvider.select((g) => g.offline), (_, next) {
       if (next != null) _maybeReport();
+    });
+    ref.listen(gameProvider.select((g) => g.events.length), (_, n) {
+      if (n > 0) {
+        WidgetsBinding.instance.addPostFrameCallback((_) => _showEvents());
+      }
     });
     ref.listen(sectionProvider, (prev, next) {
       // Interstitials only on manual moves between major pages, with cooldown.
@@ -57,6 +99,10 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         SkillScreen(key: ValueKey(section.skillId), skillId: section.skillId!),
       ),
       SectionKind.bank => ('Bank & Bazaar', const BankScreen()),
+      SectionKind.ledger => ('Caravan Ledger', const LedgerScreen()),
+      SectionKind.achievements => ('Achievements', const AchievementsScreen()),
+      SectionKind.doctrine => ('Doctrine Web', const DoctrineScreen()),
+      SectionKind.wonders => ('Grand Wonders', const WondersScreen()),
       SectionKind.compendium => ('Compendium', const CompendiumScreen()),
       SectionKind.settings => ('Settings', const SettingsScreen()),
       SectionKind.about => ('About', const AboutScreen()),

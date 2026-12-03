@@ -1,6 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum SectionKind { desk, skill, bank, compendium, settings, about }
+enum SectionKind {
+  desk,
+  skill,
+  bank,
+  ledger,
+  achievements,
+  doctrine,
+  wonders,
+  compendium,
+  settings,
+  about,
+}
 
 class Section {
   const Section(this.kind, [this.skillId]);

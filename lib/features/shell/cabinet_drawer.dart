@@ -81,6 +81,26 @@ class CabinetDrawer extends ConsumerWidget {
                     'Bank & Bazaar',
                     const Section(SectionKind.bank),
                   ),
+                  entry(
+                    Icons.menu_book_rounded,
+                    'Caravan Ledger',
+                    const Section(SectionKind.ledger),
+                  ),
+                  entry(
+                    Icons.hub_rounded,
+                    'Doctrine Web',
+                    const Section(SectionKind.doctrine),
+                  ),
+                  entry(
+                    Icons.account_balance_rounded,
+                    'Grand Wonders',
+                    const Section(SectionKind.wonders),
+                  ),
+                  entry(
+                    Icons.workspace_premium_rounded,
+                    'Achievements',
+                    const Section(SectionKind.achievements),
+                  ),
                   for (final pillar in Pillar.values)
                     Theme(
                       data: Theme.of(

@@ -3,12 +3,25 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/calendar/game_calendar.dart';
 import '../core/save/autosave.dart';
 import '../core/save/save_repository.dart';
 import '../data/content/game_content.dart';
+import '../data/content/models/defs.dart';
+import '../engine/meta/economy.dart';
+import '../engine/meta/guild.dart';
+import '../engine/meta/progression.dart';
 import '../engine/offline.dart';
 import '../engine/simulation_engine.dart';
 import '../engine/state/player_state.dart';
+
+/// Something worth a toast or a card: an achievement, a discovery, a slot.
+class GameEvent {
+  const GameEvent(this.title, this.body, {this.major = false});
+  final String title;
+  final String body;
+  final bool major;
+}
 
 /// Everything the UI needs about the running game.
 class GameSession {
@@ -16,21 +29,28 @@ class GameSession {
     required this.state,
     this.offline,
     this.restoredFromBackup = false,
+    this.events = const [],
   });
+
   final PlayerState state;
 
   /// Shown once after launch, then cleared.
   final OfflineReport? offline;
   final bool restoredFromBackup;
 
+  /// Unseen events, oldest first.
+  final List<GameEvent> events;
+
   GameSession copyWith({
     PlayerState? state,
     OfflineReport? offline,
     bool clearOffline = false,
+    List<GameEvent>? events,
   }) => GameSession(
     state: state ?? this.state,
     offline: clearOffline ? null : (offline ?? this.offline),
     restoredFromBackup: restoredFromBackup,
+    events: events ?? this.events,
   );
 }
 
@@ -53,6 +73,8 @@ final gameProvider = NotifierProvider<GameController, GameSession>(
   GameController.new,
 );
 
+const int _reportThresholdMs = 60000;
+
 /// Loads a save (or starts fresh) and catches up offline time.
 Future<GameSession> loadSession(
   SaveRepository repo,
@@ -63,23 +85,77 @@ Future<GameSession> loadSession(
   final base = loaded == null
       ? PlayerState.fresh(nowMs)
       : PlayerState.fromJson(loaded.data, nowMs: nowMs);
-  final caught = catchUp(base, nowMs, content);
+  final bonus = metaBonuses(
+    base,
+    content,
+    stampFor(DateTime.fromMillisecondsSinceEpoch(nowMs)),
+  );
+  final caught = catchUp(base, nowMs, content, extraBonuses: bonus);
+  final (state, events) = postProcess(caught.state, content);
   final worthReporting =
-      caught.report.elapsedMs >= 60000 &&
+      caught.report.elapsedMs >= _reportThresholdMs &&
       caught.report.advance.xpGained.isNotEmpty;
   return GameSession(
-    state: caught.state,
+    state: state,
     offline: worthReporting ? caught.report : null,
     restoredFromBackup: loaded?.fromBackup ?? false,
+    events: events,
   );
+}
+
+/// Slot unlocks, achievements and discoveries after time has passed.
+(PlayerState, List<GameEvent>) postProcess(PlayerState s, GameContent c) {
+  final events = <GameEvent>[];
+  final before = s.unlockedSlots;
+  var next = refreshSlots(s);
+  if (next.unlockedSlots > before) {
+    events.add(
+      GameEvent(
+        'New workshop slot',
+        'You can now run ${next.unlockedSlots} tasks in parallel.',
+      ),
+    );
+  }
+  final (afterAch, done) = evaluateAchievements(next, c);
+  next = afterAch;
+  for (final a in done) {
+    events.add(GameEvent('Achievement: ${a.name}', a.description));
+  }
+  final (afterLayers, layers) = revealLayers(next, c);
+  next = afterLayers;
+  for (final l in layers) {
+    events.add(
+      GameEvent('NEW IMPERIAL SYSTEM DISCOVERED', kLayerNames[l]!, major: true),
+    );
+  }
+  return (next, events);
 }
 
 class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
   Timer? _ticker;
   late final Autosaver _saver;
+  Map<String, double> _bonus = const {};
+  int _bonusAt = -1;
+  int _ticks = 0;
 
   GameContent get _content => ref.read(contentProvider);
   int _now() => ref.read(clockProvider)();
+  CalendarStamp get _stamp =>
+      stampFor(DateTime.fromMillisecondsSinceEpoch(_now()));
+
+  /// Meta bonuses, recomputed at most once a minute or after a change.
+  Map<String, double> get bonuses {
+    final minute = _now() ~/ 60000;
+    if (minute != _bonusAt) {
+      _bonus = metaBonuses(state.state, _content, _stamp);
+      _bonusAt = minute;
+    }
+    return _bonus;
+  }
+
+  void _invalidateBonuses() => _bonusAt = -1;
+
+  List<WeeklyShiftDef> get shifts => activeShifts(_stamp, _content);
 
   @override
   GameSession build() {
@@ -105,31 +181,47 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
         lifecycle == AppLifecycleState.inactive) {
       unawaited(_saver.flush());
     } else if (lifecycle == AppLifecycleState.resumed) {
-      final r = catchUp(state.state, _now(), _content);
+      final r = catchUp(state.state, _now(), _content, extraBonuses: bonuses);
       final report =
-          r.report.elapsedMs >= 60000 && r.report.advance.xpGained.isNotEmpty
+          r.report.elapsedMs >= _reportThresholdMs &&
+              r.report.advance.xpGained.isNotEmpty
           ? r.report
           : null;
-      state = state.copyWith(state: r.state, offline: report);
+      _commit(r.state, offline: report);
     }
+  }
+
+  /// Apply a new state, running post-processing every few seconds.
+  void _commit(PlayerState next, {OfflineReport? offline, bool force = false}) {
+    var events = state.events;
+    if (force || ++_ticks % 5 == 0) {
+      final (processed, found) = postProcess(next, _content);
+      if (!identical(processed.flags, next.flags)) _invalidateBonuses();
+      next = processed;
+      if (found.isNotEmpty) events = [...events, ...found];
+    }
+    state = state.copyWith(state: next, offline: offline, events: events);
   }
 
   void tick() {
-    final r = advance(state.state, _now(), _content);
-    if (!identical(r.state, state.state)) {
-      state = state.copyWith(state: r.state);
-    }
+    final r = advance(state.state, _now(), _content, extraBonuses: bonuses);
+    if (!identical(r.state, state.state)) _commit(r.state);
   }
 
   void dismissOfflineReport() => state = state.copyWith(clearOffline: true);
+
+  /// Take and clear the queued events.
+  List<GameEvent> takeEvents() {
+    final e = state.events;
+    if (e.isNotEmpty) state = state.copyWith(events: const []);
+    return e;
+  }
 
   /// Returns null on success, or a message to show the player.
   String? start(int slot, ActivityKind kind, String targetId) {
     try {
       tick();
-      state = state.copyWith(
-        state: startActivity(state.state, slot, kind, targetId, _content),
-      );
+      _commit(startActivity(state.state, slot, kind, targetId, _content));
       return null;
     } on ArgumentError catch (e) {
       return '${e.message}';
@@ -138,7 +230,7 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
 
   void stop(int slot) {
     tick();
-    state = state.copyWith(state: stopActivity(state.state, slot));
+    _commit(stopActivity(state.state, slot));
   }
 
   /// First idle slot, or null when every unlocked slot is busy.
@@ -149,29 +241,73 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     return null;
   }
 
-  /// Sell at spot value. Returns silver earned.
+  int priceOf(String itemId) =>
+      spotPrice(itemId, state.state, _content, shifts);
+
+  /// Sell at this week's spot price. Returns silver earned.
   int sell(String itemId, int qty) {
-    final have = state.state.qty(itemId);
-    final n = qty.clamp(0, have);
-    if (n == 0) return 0;
-    final earned = _content.item(itemId).value * n;
-    final next = state.state
-        .addItems({itemId: -n})
-        .addCounters({'silverEarned': earned})
-        .copyWith(silver: state.state.silver + earned);
-    state = state.copyWith(state: next);
+    final (next, earned) = sellItems(
+      state.state,
+      itemId,
+      qty,
+      _content,
+      shifts,
+    );
+    _commit(next, force: true);
     return earned;
   }
 
-  Future<void> saveNow() => _saver.flush();
+  LedgerReward? claimDailyLedger() {
+    final r = claimLedger(
+      state.state,
+      DateTime.fromMillisecondsSinceEpoch(_now()),
+      _content,
+    );
+    if (r == null) return null;
+    _commit(r.$1, force: true);
+    return r.$2;
+  }
+
+  bool get ledgerClaimable =>
+      canClaimLedger(state.state, DateTime.fromMillisecondsSinceEpoch(_now()));
+
+  List<Contract> get contracts => contractsFor(_stamp, state.state, _content);
+
+  bool deliver(Contract k) {
+    final next = fulfilContract(state.state, k);
+    if (next == null) return false;
+    _commit(next, force: true);
+    return true;
+  }
+
+  bool buyNode(DoctrineNodeDef n) {
+    final next = buyDoctrine(state.state, n);
+    if (next == null) return false;
+    _invalidateBonuses();
+    _commit(next, force: true);
+    return true;
+  }
+
+  bool buildStage(WonderDef w) {
+    final next = buildWonderStage(state.state, w, _content);
+    if (next == null) return false;
+    _invalidateBonuses();
+    _commit(next, force: true);
+    return true;
+  }
 
   /// Rewarded offer: the next offline catch-up may run 2 h longer.
-  void grantOfflineToken() => state = state.copyWith(
-    state: state.state.copyWith(
+  void grantOfflineToken() => _commit(
+    state.state.copyWith(
       rewardedOfflineTokens: state.state.rewardedOfflineTokens + 1,
     ),
   );
 
+  Future<void> saveNow() => _saver.flush();
+
   /// Replace the running state after a successful import.
-  void replaceState(PlayerState s) => state = GameSession(state: s);
+  void replaceState(PlayerState s) {
+    _invalidateBonuses();
+    state = GameSession(state: s);
+  }
 }
