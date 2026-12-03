@@ -30,8 +30,9 @@ void main() {
     expect(all.map((s) => s.id).toSet(), hasLength(400));
     for (final r in realms) {
       expect(r.settlements, hasLength(25));
-      if (r.isMaritime)
+      if (r.isMaritime) {
         expect(r.settlements.where((s) => s.kind == 'harbor'), isNotEmpty);
+      }
     }
   });
 
@@ -60,10 +61,12 @@ void main() {
     () {
       for (final r in realms) {
         expect(r.factions, isNotEmpty);
-        if (r.isMaritime)
+        if (r.isMaritime) {
           expect(r.factions.every((f) => f.isNaval), isTrue, reason: r.id);
-        if (!r.isMaritime)
+        }
+        if (!r.isMaritime) {
           expect(r.factions.any((f) => f.isNaval), isFalse, reason: r.id);
+        }
       }
     },
   );
