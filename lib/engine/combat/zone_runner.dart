@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import '../../core/calendar/game_calendar.dart' as cal;
 import '../../data/content/combat_catalog.dart';
+import '../../data/content/frontier.dart';
 import '../../data/content/game_content.dart';
 import '../../data/content/items_catalog.dart' show lootId;
 import '../../data/content/models/defs.dart';
@@ -18,6 +19,12 @@ int realmIndexOf(ZoneDef z) => int.parse(z.id.split('.')[1].substring(1));
 
 /// Can the force fight in [z]? Returns a reason when not.
 String? zoneBlocker(PlayerState s, ZoneDef z, GameContent c) {
+  if (isFrontierZone(z.id)) {
+    if (!s.flags.contains('layer.5')) return 'The Uncharted Frontier is revealed at the very end of the charts.';
+    final depth = z.index;
+    if (depth > 1 && s.counter('frontierDepth') < depth - 1) return 'Reach depth ${depth - 1} first.';
+    return combatUnits(s, z, c).isEmpty ? 'No unit in your force can fight here.' : null;
+  }
   final realm = c.realms.firstWhere((r) => r.id == z.realmId);
   if (!realmOpen(s, realm, c)) return 'This realm is not on your charts yet.';
   if (z.type == ZoneType.siege && !s.flags.contains('layer.2')) {
@@ -243,6 +250,9 @@ RunOutcome simulateRun(PlayerState s, ZoneDef z, int run, GameContent c) {
   kills.forEach((f, n) => out.counters['kills.$f'] = n);
   if (won) {
     out.counters['clear.${z.id}'] = 1;
+    if (isFrontierZone(z.id) && z.index > s.counter('frontierDepth')) {
+      out.counters['frontierDepth'] = z.index - s.counter('frontierDepth');
+    }
     final t = tierForLevel(z.level);
     final killsTotal = kills.values.fold<int>(0, (a, v) => a + v);
     out.items[lootId('scrap', t)] =

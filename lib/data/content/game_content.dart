@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../../core/rng/seeded_rng.dart';
 import 'combat_catalog.dart';
+import 'frontier.dart';
 import 'items_catalog.dart';
 import 'meta_catalog.dart';
 import 'models/defs.dart';
@@ -77,7 +78,7 @@ class GameContent {
   RecipeDef recipe(String id) =>
       _recipes[id] ?? (throw ArgumentError.value(id, 'id', 'unknown recipe'));
   GatherActionDef? actionOrNull(String id) => _actions[id];
-  ZoneDef? zoneOrNull(String id) => _zones[id];
+  ZoneDef? zoneOrNull(String id) => _zones[id] ?? frontierZone(id);
   RecipeDef? recipeOrNull(String id) => _recipes[id];
 
   SkillDef skill(String id) =>
@@ -85,9 +86,9 @@ class GameContent {
   ItemDef item(String id) =>
       _items[id] ?? (throw ArgumentError.value(id, 'id', 'unknown item'));
   ZoneDef zone(String id) =>
-      _zones[id] ?? (throw ArgumentError.value(id, 'id', 'unknown zone'));
+      _zones[id] ?? frontierZone(id) ?? (throw ArgumentError.value(id, 'id', 'unknown zone'));
   EnemyDef enemy(String id) =>
-      _enemies[id] ?? (throw ArgumentError.value(id, 'id', 'unknown enemy'));
+      _enemies[id] ?? frontierEnemy(id) ?? (throw ArgumentError.value(id, 'id', 'unknown enemy'));
   ItemDef? itemOrNull(String id) => _items[id];
 
   /// Every entry, flattened for hashing and the compendium.
