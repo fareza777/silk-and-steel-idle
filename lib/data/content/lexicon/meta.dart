@@ -397,7 +397,7 @@ const List<WonderRow> kWonders = [
     'gem_guildhall',
     'Obsidian Gem-Cutters\' Guildhall',
     'obsidian_passes',
-    'Wheels, drills and polishing laps turning raw stones into fortunes.',
+    'Wheels, drills and polishing laps turning raw stones into treasures.',
     [
       'raw:desert_quarrying',
       'trd:ewer',
@@ -452,7 +452,7 @@ const List<WonderRow> kWonders = [
     'porcelain_kilns',
     'Porcelain Kilns of the Terraces',
     'silk_terraces',
-    'Dragon kilns climbing the hillside, firing porcelain for every port.',
+    'Long climbing kilns stepping up the hillside, firing porcelain for every port.',
     ['trd:vase', 'trd:tile_panel', 'ref:charcoal', 'cmp:pipe', 'gear:khanjar'],
     'quality.crafting',
   ),

@@ -449,7 +449,7 @@ const List<_SkillRow> _rows = [
     Pillar.commerce,
     SkillKind.logistics,
     2,
-    'Keep the books: fair tariffs and guild dues across your network, without a single coin of interest.',
+    'Keep the books: fair tariffs and guild dues across your network. No loans and no usury, ever.',
     ['Tariff Clerk', 'Comptroller', 'Grand Treasurer'],
     _logistics,
   ),
