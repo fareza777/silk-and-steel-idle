@@ -28,7 +28,7 @@ android {
 
     defaultConfig {
         applicationId = "com.f7developer.silkandsteel"
-        minSdk = 23
+        minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
