@@ -82,6 +82,16 @@ class CabinetDrawer extends ConsumerWidget {
                     const Section(SectionKind.bank),
                   ),
                   entry(
+                    Icons.map_rounded,
+                    'Atlas',
+                    const Section(SectionKind.atlas),
+                  ),
+                  entry(
+                    Icons.shield_rounded,
+                    'Expedition Force',
+                    const Section(SectionKind.force),
+                  ),
+                  entry(
                     Icons.menu_book_rounded,
                     'Caravan Ledger',
                     const Section(SectionKind.ledger),

@@ -4,6 +4,8 @@ enum SectionKind {
   desk,
   skill,
   bank,
+  force,
+  atlas,
   ledger,
   achievements,
   doctrine,

@@ -1,0 +1,202 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../app/game_controller.dart';
+import '../../data/content/models/defs.dart';
+import '../../engine/combat/zone_runner.dart';
+import '../../engine/state/player_state.dart';
+import '../common/cabinet_ui.dart';
+
+/// The continental & maritime atlas: realms, then their zones.
+class AtlasScreen extends ConsumerStatefulWidget {
+  const AtlasScreen({super.key});
+  @override
+  ConsumerState<AtlasScreen> createState() => _AtlasScreenState();
+}
+
+class _AtlasScreenState extends ConsumerState<AtlasScreen> {
+  String? _realm;
+
+  @override
+  Widget build(BuildContext context) {
+    final content = ref.watch(contentProvider);
+    final s = ref.watch(gameProvider.select((g) => g.state));
+    final t = Theme.of(context).textTheme;
+    final p = palette(context);
+    if (_realm != null) {
+      return _RealmView(
+        realmId: _realm!,
+        onBack: () => setState(() => _realm = null),
+      );
+    }
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 8,
+        crossAxisSpacing: 8,
+        childAspectRatio: 1.05,
+      ),
+      itemCount: content.realms.length,
+      itemBuilder: (_, i) {
+        final r = content.realms[i];
+        final open = realmOpen(s, r, content);
+        final known =
+            open ||
+            r.index == 1 ||
+            s.flags.contains(r.isMaritime ? 'layer.3' : 'layer.2');
+        return LedgerCard(
+          highlight: open,
+          onTap: open ? () => setState(() => _realm = r.id) : null,
+          padding: const EdgeInsets.all(8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    r.isMaritime
+                        ? Icons.sailing_rounded
+                        : Icons.terrain_rounded,
+                    color: open ? p.brassText : p.paperEdge,
+                  ),
+                  const Spacer(),
+                  Text('Lv ${r.minLevel}+', style: t.labelMedium),
+                ],
+              ),
+              const Spacer(),
+              Text(known ? r.name : 'Uncharted', style: t.titleMedium),
+              Text(
+                open
+                    ? '${r.settlements.length} places · ${r.factions.map((f) => f.label).join(', ')}'
+                    : known
+                    ? 'Take the previous realm\'s stronghold'
+                    : 'Beyond the edge of your charts',
+                style: t.bodySmall,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _RealmView extends ConsumerWidget {
+  const _RealmView({required this.realmId, required this.onBack});
+  final String realmId;
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final content = ref.watch(contentProvider);
+    final s = ref.watch(gameProvider.select((g) => g.state));
+    final r = content.realms.firstWhere((x) => x.id == realmId);
+    final zones = content.zones.where((z) => z.realmId == realmId).toList();
+    final t = Theme.of(context).textTheme;
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(14, 6, 14, 24),
+      children: [
+        Row(
+          children: [
+            IconButton(
+              onPressed: onBack,
+              icon: const Icon(Icons.arrow_back_rounded),
+            ),
+            Expanded(child: Text(r.name, style: t.headlineSmall)),
+          ],
+        ),
+        Narrative(r.description),
+        const SizedBox(height: 4),
+        Narrative(
+          '${r.hazardSeason.name[0].toUpperCase()}${r.hazardSeason.name.substring(1)} hazard: ${r.hazard}',
+          style: t.bodySmall,
+        ),
+        for (final type in ZoneType.values) ...[
+          BrassRule(label: type.label),
+          for (final z in zones.where((z) => z.type == type))
+            _ZoneTile(zone: z, state: s),
+        ],
+      ],
+    );
+  }
+}
+
+class _ZoneTile extends ConsumerWidget {
+  const _ZoneTile({required this.zone, required this.state});
+  final ZoneDef zone;
+  final PlayerState state;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final content = ref.watch(contentProvider);
+    final blocker = zoneBlocker(state, zone, content);
+    final cleared = state.counter('clear.${zone.id}');
+    final running = state.slots.any((x) => x.isActive && x.targetId == zone.id);
+    final t = Theme.of(context).textTheme;
+    final detail = switch (zone.type) {
+      ZoneType.gauntlet || ZoneType.defense => '${zone.waves} waves',
+      ZoneType.siege || ZoneType.stronghold => '${zone.phases} phases',
+      ZoneType.patrol => '${zone.enemyIds.length} foes on the road',
+    };
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: LedgerCard(
+        highlight: running,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+        child: Row(
+          children: [
+            BakedIcon(
+              content
+                  .enemy(
+                    zone.bossIds.isNotEmpty
+                        ? zone.bossIds.first
+                        : zone.enemyIds.first,
+                  )
+                  .iconKey,
+              size: 40,
+              label: zone.name,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(zone.name, style: t.titleSmall),
+                  Text(
+                    blocker ??
+                        'Lv ${zone.level} · $detail${cleared > 0 ? ' · cleared ×$cleared' : ''}',
+                    style: t.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            if (blocker == null && !running)
+              FilledButton(
+                style: FilledButton.styleFrom(minimumSize: const Size(60, 36)),
+                onPressed: () {
+                  final ctl = ref.read(gameProvider.notifier);
+                  final slot = ctl.firstFreeSlot();
+                  final err = slot == null
+                      ? 'Every slot is busy.'
+                      : ctl.start(slot, ActivityKind.combat, zone.id);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text(
+                        err ?? 'The force marches on ${zone.name}.',
+                      ),
+                    ),
+                  );
+                },
+                child: const Text('March'),
+              ),
+            if (running)
+              Icon(Icons.flag_rounded, color: palette(context).verdigris),
+          ],
+        ),
+      ),
+    );
+  }
+}

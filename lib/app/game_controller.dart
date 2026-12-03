@@ -8,6 +8,8 @@ import '../core/save/autosave.dart';
 import '../core/save/save_repository.dart';
 import '../data/content/game_content.dart';
 import '../data/content/models/defs.dart';
+import '../engine/combat/force_ops.dart' as force_ops;
+import '../engine/combat/force_state.dart';
 import '../engine/meta/economy.dart';
 import '../engine/meta/guild.dart';
 import '../engine/meta/progression.dart';
@@ -295,6 +297,35 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     _commit(next, force: true);
     return true;
   }
+
+  // ── Expedition force ──────────────────────────────────────────────────
+  String? equipItem(int unit, GearSlot slot, String itemId) {
+    try {
+      _commit(force_ops.equip(state.state, unit, slot, itemId, _content));
+      return null;
+    } on ArgumentError catch (e) {
+      return '${e.message}';
+    }
+  }
+
+  void unequipItem(int unit, GearSlot slot) =>
+      _commit(force_ops.unequip(state.state, unit, slot));
+
+  void autoEquipUnit(int unit) =>
+      _commit(force_ops.autoEquip(state.state, unit, _content));
+
+  void setUnitRole(int unit, UnitRole role) =>
+      _commit(force_ops.setRole(state.state, unit, role));
+
+  bool recruitUnit(UnitRole role) {
+    final next = force_ops.recruit(state.state, role);
+    if (next == null) return false;
+    _commit(next, force: true);
+    return true;
+  }
+
+  void setOrder(int i, BattleOrder o) =>
+      _commit(force_ops.updateOrder(state.state, i, o));
 
   /// Rewarded offer: the next offline catch-up may run 2 h longer.
   void grantOfflineToken() => _commit(

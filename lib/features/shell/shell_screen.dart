@@ -5,6 +5,8 @@ import '../../app/app_services.dart';
 import '../../app/game_controller.dart';
 import '../about/about_screen.dart';
 import '../achievements/achievements_screen.dart';
+import '../atlas/atlas_screen.dart';
+import '../force/force_screen.dart';
 import '../doctrine/doctrine_screen.dart';
 import '../ledger/ledger_screen.dart';
 import '../wonders/wonders_screen.dart';
@@ -99,6 +101,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
         SkillScreen(key: ValueKey(section.skillId), skillId: section.skillId!),
       ),
       SectionKind.bank => ('Bank & Bazaar', const BankScreen()),
+      SectionKind.force => ('Expedition Force', const ForceScreen()),
+      SectionKind.atlas => ('Atlas', const AtlasScreen()),
       SectionKind.ledger => ('Caravan Ledger', const LedgerScreen()),
       SectionKind.achievements => ('Achievements', const AchievementsScreen()),
       SectionKind.doctrine => ('Doctrine Web', const DoctrineScreen()),

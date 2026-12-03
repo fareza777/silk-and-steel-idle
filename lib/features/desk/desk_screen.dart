@@ -147,6 +147,13 @@ class _SlotInfo {
 }
 
 _SlotInfo _describe(SlotState slot, GameContent c) {
+  if (slot.kind == ActivityKind.combat) {
+    final z = c.zone(slot.targetId!);
+    final icon = c
+        .enemy(z.bossIds.isNotEmpty ? z.bossIds.first : z.enemyIds.first)
+        .iconKey;
+    return _SlotInfo(z.name, icon, 'skill.grand_command', 30000);
+  }
   if (slot.kind == ActivityKind.gather) {
     final a = c.action(slot.targetId!);
     return _SlotInfo(
