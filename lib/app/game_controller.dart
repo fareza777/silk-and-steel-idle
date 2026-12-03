@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/audio/audio_service.dart';
 import '../core/calendar/game_calendar.dart';
 import '../core/save/autosave.dart';
 import '../core/save/save_repository.dart';
@@ -16,6 +17,7 @@ import '../engine/meta/progression.dart';
 import '../engine/offline.dart';
 import '../engine/simulation_engine.dart';
 import '../engine/state/player_state.dart';
+import 'app_services.dart';
 
 /// Something worth a toast or a card: an achievement, a discovery, a slot.
 class GameEvent {
@@ -141,6 +143,23 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
   int _ticks = 0;
 
   GameContent get _content => ref.read(contentProvider);
+  void _sfx(Sfx x) => ref.read(audioProvider).play(x);
+
+  Sfx _sfxFor(ActivityKind kind, String targetId) {
+    if (kind == ActivityKind.convoy) return Sfx.sail;
+    if (kind != ActivityKind.craft) return Sfx.tap;
+    final skill = _content.recipe(targetId).skillId;
+    return switch (skill) {
+      'skill.bladesmithing' ||
+      'skill.armorsmithing' ||
+      'skill.crucible_steel' ||
+      'skill.metallurgy_lab' => Sfx.anvil,
+      'skill.weaving' || 'skill.sailmaking' => Sfx.loom,
+      'skill.shipbuilding' => Sfx.sail,
+      _ => Sfx.tap,
+    };
+  }
+
   int _now() => ref.read(clockProvider)();
   CalendarStamp get _stamp =>
       stampFor(DateTime.fromMillisecondsSinceEpoch(_now()));
@@ -182,7 +201,9 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     if (lifecycle == AppLifecycleState.paused ||
         lifecycle == AppLifecycleState.inactive) {
       unawaited(_saver.flush());
+      unawaited(ref.read(audioProvider).onLifecycle(foreground: false));
     } else if (lifecycle == AppLifecycleState.resumed) {
+      unawaited(ref.read(audioProvider).onLifecycle(foreground: true));
       final r = catchUp(state.state, _now(), _content, extraBonuses: bonuses);
       final report =
           r.report.elapsedMs >= _reportThresholdMs &&
@@ -200,7 +221,10 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
       final (processed, found) = postProcess(next, _content);
       if (!identical(processed.flags, next.flags)) _invalidateBonuses();
       next = processed;
-      if (found.isNotEmpty) events = [...events, ...found];
+      if (found.isNotEmpty) {
+        events = [...events, ...found];
+        _sfx(Sfx.parchment);
+      }
     }
     state = state.copyWith(state: next, offline: offline, events: events);
   }
@@ -224,6 +248,7 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     try {
       tick();
       _commit(startActivity(state.state, slot, kind, targetId, _content));
+      _sfx(_sfxFor(kind, targetId));
       return null;
     } on ArgumentError catch (e) {
       return '${e.message}';
@@ -256,6 +281,7 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
       shifts,
     );
     _commit(next, force: true);
+    _sfx(Sfx.coins);
     return earned;
   }
 
@@ -267,6 +293,7 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     );
     if (r == null) return null;
     _commit(r.$1, force: true);
+    _sfx(Sfx.coins);
     return r.$2;
   }
 
@@ -279,6 +306,7 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     final next = fulfilContract(state.state, k);
     if (next == null) return false;
     _commit(next, force: true);
+    _sfx(Sfx.coins);
     return true;
   }
 
@@ -287,6 +315,7 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     if (next == null) return false;
     _invalidateBonuses();
     _commit(next, force: true);
+    _sfx(Sfx.parchment);
     return true;
   }
 
@@ -295,6 +324,7 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     if (next == null) return false;
     _invalidateBonuses();
     _commit(next, force: true);
+    _sfx(Sfx.anvil);
     return true;
   }
 

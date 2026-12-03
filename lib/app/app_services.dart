@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../core/audio/audio_service.dart';
 import '../core/monetization/ads_service.dart';
 import '../core/monetization/iap_service.dart';
 import '../core/settings/settings.dart';
@@ -17,6 +18,7 @@ final initialSettingsProvider = Provider<AppSettings>(
   (ref) => const AppSettings(),
 );
 final adsProvider = Provider<AdsService>((ref) => AdsService());
+final audioProvider = Provider<AudioService>((ref) => AudioService());
 
 class SettingsController extends Notifier<AppSettings> {
   @override
@@ -25,6 +27,13 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> update(AppSettings Function(AppSettings) f) async {
     state = f(state);
     ref.read(adsProvider).adsRemoved = state.adsRemoved;
+    await ref
+        .read(audioProvider)
+        .apply(
+          sfx: state.sfx,
+          ambience: state.ambience,
+          haptics: state.haptics,
+        );
     await state.save(ref.read(prefsProvider));
   }
 

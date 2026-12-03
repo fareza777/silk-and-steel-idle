@@ -44,7 +44,7 @@ def save_webp(img, path, px=ICON_PX):
         canvas.paste(img, ((px - img.width) // 2, (px - img.height) // 2))
         img = canvas
     path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path, "WEBP", quality=84, method=6)
+    img.save(path, "WEBP", quality=84, method=4)
 
 
 def medallion(icon, px=ICON_PX):
@@ -108,7 +108,7 @@ def main():
     for skill, key in SKILL_ICON.items():
         src = OUT / "icons" / f"{key}.png"
         if src.exists():
-            medallion(Image.open(src)).save(ICONS / f"skill_{skill}.webp", "WEBP", quality=86, method=6)
+            medallion(Image.open(src)).save(ICONS / f"skill_{skill}.webp", "WEBP", quality=86, method=4)
             m += 1
     emblem_png = OUT / "brand" / "emblem.png"
     if emblem_png.exists():

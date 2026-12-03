@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'app/app_services.dart';
 import 'app/game_controller.dart';
+import 'core/audio/audio_service.dart';
 import 'core/monetization/ads_service.dart';
 import 'core/save/save_repository.dart';
 import 'core/settings/settings.dart';
@@ -30,6 +31,7 @@ Future<void> main() async {
     DateTime.now().millisecondsSinceEpoch,
   );
   final ads = AdsService()..adsRemoved = settings.adsRemoved;
+  final audio = AudioService();
 
   final container = ProviderContainer(
     overrides: [
@@ -40,6 +42,7 @@ Future<void> main() async {
       prefsProvider.overrideWithValue(prefs),
       initialSettingsProvider.overrideWithValue(settings),
       adsProvider.overrideWithValue(ads),
+      audioProvider.overrideWithValue(audio),
     ],
   );
 
@@ -53,6 +56,15 @@ Future<void> main() async {
   // Non-critical start-up work after the first frame.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(ads.init());
+    unawaited(
+      audio
+          .init(
+            sfx: settings.sfx,
+            ambience: settings.ambience,
+            haptics: settings.haptics,
+          )
+          .then((_) => audio.setAmbience(Ambience.wind)),
+    );
     unawaited(container.read(iapProvider).init());
     Timer(
       const Duration(seconds: 3),
