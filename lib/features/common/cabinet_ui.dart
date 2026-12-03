@@ -105,11 +105,12 @@ class BrassRule extends StatelessWidget {
         ],
       ),
     );
-    if (label == null)
+    if (label == null) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(children: [line]),
       );
+    }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -175,8 +176,9 @@ class ProgressRail extends StatelessWidget {
 }
 
 String formatQty(int n) {
-  if (n >= 1000000000)
+  if (n >= 1000000000) {
     return '${(n / 1e9).toStringAsFixed(n >= 1e10 ? 0 : 1)}B';
+  }
   if (n >= 1000000) return '${(n / 1e6).toStringAsFixed(n >= 1e7 ? 0 : 1)}M';
   if (n >= 10000) return '${(n / 1e3).toStringAsFixed(n >= 1e5 ? 0 : 1)}k';
   return '$n';

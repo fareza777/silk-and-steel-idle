@@ -116,8 +116,9 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
 
   void tick() {
     final r = advance(state.state, _now(), _content);
-    if (!identical(r.state, state.state))
+    if (!identical(r.state, state.state)) {
       state = state.copyWith(state: r.state);
+    }
   }
 
   void dismissOfflineReport() => state = state.copyWith(clearOffline: true);

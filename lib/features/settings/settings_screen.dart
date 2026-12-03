@@ -87,7 +87,7 @@ class SettingsScreen extends ConsumerWidget {
           title: const Text('Restore purchases'),
           onTap: () async {
             await ref.read(iapProvider).restore();
-            if (context.mounted)
+            if (context.mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
                   content: Text(
@@ -95,6 +95,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               );
+            }
           },
         ),
         const BrassRule(label: 'Save ledger'),

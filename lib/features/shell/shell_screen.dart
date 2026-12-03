@@ -64,10 +64,11 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
     return PopScope(
       canPop: section.kind == SectionKind.desk,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop)
+        if (!didPop) {
           ref
               .read(sectionProvider.notifier)
               .go(const Section(SectionKind.desk));
+        }
       },
       child: Scaffold(
         appBar: LedgerBar(title: title),

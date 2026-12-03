@@ -89,14 +89,16 @@ class _CompendiumScreenState extends ConsumerState<CompendiumScreen> {
             builder: (_, snap) {
               final rows = snap.data ?? const [];
               if (snap.connectionState == ConnectionState.waiting &&
-                  rows.isEmpty)
+                  rows.isEmpty) {
                 return const Center(child: CircularProgressIndicator());
-              if (rows.isEmpty)
+              }
+              if (rows.isEmpty) {
                 return const Center(
                   child: Text(
                     'Nothing found — the compendium may still be binding its pages.',
                   ),
                 );
+              }
               return ListView.separated(
                 padding: const EdgeInsets.fromLTRB(12, 0, 12, 20),
                 itemCount: rows.length,
