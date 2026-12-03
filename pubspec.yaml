@@ -66,6 +66,28 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
+  fonts:
+    - family: CormorantGaramond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-500.ttf
+          weight: 500
+        - asset: assets/fonts/CormorantGaramond-600.ttf
+          weight: 600
+        - asset: assets/fonts/CormorantGaramond-700.ttf
+          weight: 700
+    - family: AlegreyaSans
+      fonts:
+        - asset: assets/fonts/AlegreyaSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/AlegreyaSans-400-italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/AlegreyaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/AlegreyaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/AlegreyaSans-800.ttf
+          weight: 800
 
   # The following line ensures that the Material Icons font is
   # included with your application, so that you can use the icons in
