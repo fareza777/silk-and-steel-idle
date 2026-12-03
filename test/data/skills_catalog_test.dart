@@ -15,7 +15,11 @@ void main() {
     final specs = skills.expand((s) => s.specializations).toList();
     expect(specs, hasLength(144));
     for (final s in skills) {
-      expect(s.specializations.map((x) => x.unlockLevel), [50, 100, 150], reason: s.id);
+      expect(s.specializations.map((x) => x.unlockLevel), [
+        50,
+        100,
+        150,
+      ], reason: s.id);
       expect(s.specializations.every((x) => x.bonusValue > 0), isTrue);
     }
     expect(specs.map((s) => s.id).toSet(), hasLength(144));
@@ -35,11 +39,16 @@ void main() {
     expect(skills.map((s) => s.name).toSet(), hasLength(48));
   });
 
-  test('all harvest skills gather, refining/crafting are artisan, combat skills fight', () {
-    for (final s in skills) {
-      if (s.pillar == Pillar.harvest) expect(s.kind, SkillKind.gathering, reason: s.id);
-      if (s.pillar == Pillar.refining || s.pillar == Pillar.crafting) expect(s.kind, SkillKind.artisan, reason: s.id);
-    }
-    expect(skills.where((s) => s.kind == SkillKind.combat), hasLength(7));
-  });
+  test(
+    'all harvest skills gather, refining/crafting are artisan, combat skills fight',
+    () {
+      for (final s in skills) {
+        if (s.pillar == Pillar.harvest)
+          expect(s.kind, SkillKind.gathering, reason: s.id);
+        if (s.pillar == Pillar.refining || s.pillar == Pillar.crafting)
+          expect(s.kind, SkillKind.artisan, reason: s.id);
+      }
+      expect(skills.where((s) => s.kind == SkillKind.combat), hasLength(7));
+    },
+  );
 }

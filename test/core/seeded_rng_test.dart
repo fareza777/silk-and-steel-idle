@@ -62,11 +62,14 @@ void main() {
     expect(r.chance(1), isTrue);
   });
 
-  test('golden values never change (shared weekly content depends on them)', () {
-    expect(SeededRng(1).nextDouble(), 0.6270739405881613);
-    expect(hash32([2026, 49]), hash32([2026, 49]));
-    expect(hash32([0]), _goldenHash0);
-  });
+  test(
+    'golden values never change (shared weekly content depends on them)',
+    () {
+      expect(SeededRng(1).nextDouble(), 0.6270739405881613);
+      expect(hash32([2026, 49]), hash32([2026, 49]));
+      expect(hash32([0]), _goldenHash0);
+    },
+  );
 }
 
 // Pinned on first implementation; changing it reshuffles every player's week.

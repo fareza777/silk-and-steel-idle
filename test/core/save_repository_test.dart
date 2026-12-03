@@ -17,7 +17,8 @@ void main() {
     repo = SaveRepository(db, clock: () => now);
   });
 
-  Future<void> corruptCurrent() => db.customStatement("UPDATE save_slots SET json = '{broken' WHERE id = 0");
+  Future<void> corruptCurrent() =>
+      db.customStatement("UPDATE save_slots SET json = '{broken' WHERE id = 0");
   tearDown(() => db.close());
 
   test('read on an empty database is null', () async {
@@ -128,18 +129,29 @@ void main() {
   test('import always backs up the save it replaces', () async {
     await repo.write({'gold': 1});
     await repo.write({'gold': 2});
-    final raw = jsonEncode({'format': kSaveFormat, 'version': 1, 'data': {'gold': 50}});
+    final raw = jsonEncode({
+      'format': kSaveFormat,
+      'version': 1,
+      'data': {'gold': 50},
+    });
     expect(await repo.importJson(raw), isA<ImportSuccess>());
     expect(await repo.read(), {'gold': 50});
     expect(await repo.readBackup(), {'gold': 2});
   });
 
-  test('a migration that throws is reported as an import failure (review M2)', () async {
-    await repo.write({'gold': 5});
-    final raw = jsonEncode({'format': kSaveFormat, 'version': 0, 'data': 'not a map'});
-    expect(await repo.importJson(raw), isA<ImportFailure>());
-    expect(await repo.read(), {'gold': 5});
-  });
+  test(
+    'a migration that throws is reported as an import failure (review M2)',
+    () async {
+      await repo.write({'gold': 5});
+      final raw = jsonEncode({
+        'format': kSaveFormat,
+        'version': 0,
+        'data': 'not a map',
+      });
+      expect(await repo.importJson(raw), isA<ImportFailure>());
+      expect(await repo.read(), {'gold': 5});
+    },
+  );
 
   test('a version 0 document migrates to the current version', () {
     final migrated = migrateDocument({

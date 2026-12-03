@@ -7,7 +7,9 @@ import 'enums.dart';
 export '../../../core/calendar/game_calendar.dart' show Season;
 export 'enums.dart';
 
-Map<String, int> _statsJson(Map<Stat, int> stats) => {for (final e in stats.entries) e.key.name: e.value};
+Map<String, int> _statsJson(Map<Stat, int> stats) => {
+  for (final e in stats.entries) e.key.name: e.value,
+};
 
 class SpecializationDef {
   const SpecializationDef({
@@ -33,14 +35,14 @@ class SpecializationDef {
   final int bonusValue;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'skillId': skillId,
-        'name': name,
-        'unlockLevel': unlockLevel,
-        'description': description,
-        'bonusKey': bonusKey,
-        'bonusValue': bonusValue,
-      };
+    'id': id,
+    'skillId': skillId,
+    'name': name,
+    'unlockLevel': unlockLevel,
+    'description': description,
+    'bonusKey': bonusKey,
+    'bonusValue': bonusValue,
+  };
 }
 
 class SkillDef {
@@ -65,14 +67,14 @@ class SkillDef {
   final List<SpecializationDef> specializations;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'pillar': pillar.name,
-        'kind': kind.name,
-        'layer': layer,
-        'description': description,
-        'specializations': [for (final s in specializations) s.toJson()],
-      };
+    'id': id,
+    'name': name,
+    'pillar': pillar.name,
+    'kind': kind.name,
+    'layer': layer,
+    'description': description,
+    'specializations': [for (final s in specializations) s.toJson()],
+  };
 }
 
 class ItemStack {
@@ -121,19 +123,19 @@ class ItemDef {
   final String? familyId;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'category': category.name,
-        'tier': tier,
-        'value': value,
-        'iconKey': iconKey,
-        'description': description,
-        if (skillId != null) 'skillId': skillId,
-        if (slot != null) 'slot': slot!.name,
-        if (quality != null) 'quality': quality!.name,
-        if (stats.isNotEmpty) 'stats': _statsJson(stats),
-        if (familyId != null) 'familyId': familyId,
-      };
+    'id': id,
+    'name': name,
+    'category': category.name,
+    'tier': tier,
+    'value': value,
+    'iconKey': iconKey,
+    'description': description,
+    if (skillId != null) 'skillId': skillId,
+    if (slot != null) 'slot': slot!.name,
+    if (quality != null) 'quality': quality!.name,
+    if (stats.isNotEmpty) 'stats': _statsJson(stats),
+    if (familyId != null) 'familyId': familyId,
+  };
 }
 
 /// A gathering action: time in, items out.
@@ -161,15 +163,15 @@ class GatherActionDef {
   final String? realmId;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'skillId': skillId,
-        'name': name,
-        'level': level,
-        'durationMs': durationMs,
-        'xp': xp,
-        'outputs': [for (final o in outputs) o.toJson()],
-        if (realmId != null) 'realmId': realmId,
-      };
+    'id': id,
+    'skillId': skillId,
+    'name': name,
+    'level': level,
+    'durationMs': durationMs,
+    'xp': xp,
+    'outputs': [for (final o in outputs) o.toJson()],
+    if (realmId != null) 'realmId': realmId,
+  };
 }
 
 /// A blueprint: items in, item out.
@@ -199,19 +201,24 @@ class RecipeDef {
   final bool producesQualities;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'skillId': skillId,
-        'level': level,
-        'durationMs': durationMs,
-        'xp': xp,
-        'inputs': [for (final i in inputs) i.toJson()],
-        'output': output.toJson(),
-        'producesQualities': producesQualities,
-      };
+    'id': id,
+    'skillId': skillId,
+    'level': level,
+    'durationMs': durationMs,
+    'xp': xp,
+    'inputs': [for (final i in inputs) i.toJson()],
+    'output': output.toJson(),
+    'producesQualities': producesQualities,
+  };
 }
 
 class SettlementDef {
-  const SettlementDef({required this.id, required this.name, required this.kind, required this.realmId});
+  const SettlementDef({
+    required this.id,
+    required this.name,
+    required this.kind,
+    required this.realmId,
+  });
   final String id;
   final String name;
 
@@ -219,7 +226,12 @@ class SettlementDef {
   final String kind;
   final String realmId;
 
-  Map<String, Object?> toJson() => {'id': id, 'name': name, 'kind': kind, 'realmId': realmId};
+  Map<String, Object?> toJson() => {
+    'id': id,
+    'name': name,
+    'kind': kind,
+    'realmId': realmId,
+  };
 }
 
 class RealmDef {
@@ -258,18 +270,18 @@ class RealmDef {
   final int minLevel;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'index': index,
-        'name': name,
-        'isMaritime': isMaritime,
-        'description': description,
-        'factions': [for (final f in factions) f.name],
-        'settlements': [for (final s in settlements) s.toJson()],
-        'hazardSeason': hazardSeason.name,
-        'hazard': hazard,
-        'exclusiveItemIds': exclusiveItemIds,
-        'minLevel': minLevel,
-      };
+    'id': id,
+    'index': index,
+    'name': name,
+    'isMaritime': isMaritime,
+    'description': description,
+    'factions': [for (final f in factions) f.name],
+    'settlements': [for (final s in settlements) s.toJson()],
+    'hazardSeason': hazardSeason.name,
+    'hazard': hazard,
+    'exclusiveItemIds': exclusiveItemIds,
+    'minLevel': minLevel,
+  };
 }
 
 class ZoneDef {
@@ -308,18 +320,18 @@ class ZoneDef {
   final List<String> lootItemIds;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'realmId': realmId,
-        'type': type.name,
-        'index': index,
-        'name': name,
-        'level': level,
-        'waves': waves,
-        'phases': phases,
-        'enemyIds': enemyIds,
-        'bossIds': bossIds,
-        'lootItemIds': lootItemIds,
-      };
+    'id': id,
+    'realmId': realmId,
+    'type': type.name,
+    'index': index,
+    'name': name,
+    'level': level,
+    'waves': waves,
+    'phases': phases,
+    'enemyIds': enemyIds,
+    'bossIds': bossIds,
+    'lootItemIds': lootItemIds,
+  };
 }
 
 class EnemyDef {
@@ -352,17 +364,17 @@ class EnemyDef {
   final List<String> affixIds;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'faction': faction.name,
-        'rank': rank.name,
-        'role': role.name,
-        'level': level,
-        'stats': _statsJson(stats),
-        'iconKey': iconKey,
-        if (parentId != null) 'parentId': parentId,
-        if (affixIds.isNotEmpty) 'affixIds': affixIds,
-      };
+    'id': id,
+    'name': name,
+    'faction': faction.name,
+    'rank': rank.name,
+    'role': role.name,
+    'level': level,
+    'stats': _statsJson(stats),
+    'iconKey': iconKey,
+    if (parentId != null) 'parentId': parentId,
+    if (affixIds.isNotEmpty) 'affixIds': affixIds,
+  };
 }
 
 class AffixDef {
@@ -385,12 +397,12 @@ class AffixDef {
   final Season? season;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'modifiers': _statsJson(modifiers),
-        if (season != null) 'season': season!.name,
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'modifiers': _statsJson(modifiers),
+    if (season != null) 'season': season!.name,
+  };
 }
 
 class DoctrineNodeDef {
@@ -429,33 +441,38 @@ class DoctrineNodeDef {
   final bool isKeystone;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'branch': branch.name,
-        'ring': ring,
-        'name': name,
-        'description': description,
-        'bonusKey': bonusKey,
-        'bonusValue': bonusValue,
-        'cost': cost,
-        'prerequisiteIds': prerequisiteIds,
-        'angle': angle,
-        'isKeystone': isKeystone,
-      };
+    'id': id,
+    'branch': branch.name,
+    'ring': ring,
+    'name': name,
+    'description': description,
+    'bonusKey': bonusKey,
+    'bonusValue': bonusValue,
+    'cost': cost,
+    'prerequisiteIds': prerequisiteIds,
+    'angle': angle,
+    'isKeystone': isKeystone,
+  };
 }
 
 class WonderStageDef {
-  const WonderStageDef({required this.stage, required this.costs, required this.bonusKey, required this.bonusValue});
+  const WonderStageDef({
+    required this.stage,
+    required this.costs,
+    required this.bonusKey,
+    required this.bonusValue,
+  });
   final int stage;
   final List<ItemStack> costs;
   final String bonusKey;
   final int bonusValue;
 
   Map<String, Object?> toJson() => {
-        'stage': stage,
-        'costs': [for (final c in costs) c.toJson()],
-        'bonusKey': bonusKey,
-        'bonusValue': bonusValue,
-      };
+    'stage': stage,
+    'costs': [for (final c in costs) c.toJson()],
+    'bonusKey': bonusKey,
+    'bonusValue': bonusValue,
+  };
 }
 
 class WonderDef {
@@ -474,17 +491,21 @@ class WonderDef {
   final List<WonderStageDef> stages;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'realmId': realmId,
-        'stages': [for (final s in stages) s.toJson()],
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'realmId': realmId,
+    'stages': [for (final s in stages) s.toJson()],
+  };
 }
 
 /// What must be true for an achievement to complete.
 class AchievementCondition {
-  const AchievementCondition({required this.kind, required this.target, required this.amount});
+  const AchievementCondition({
+    required this.kind,
+    required this.target,
+    required this.amount,
+  });
 
   /// e.g. `skillLevel`, `zoneClears`, `factionKills`, `wonderStage`, `itemsCrafted`.
   final String kind;
@@ -493,7 +514,11 @@ class AchievementCondition {
   final String target;
   final int amount;
 
-  Map<String, Object?> toJson() => {'kind': kind, 'target': target, 'amount': amount};
+  Map<String, Object?> toJson() => {
+    'kind': kind,
+    'target': target,
+    'amount': amount,
+  };
 }
 
 class AchievementDef {
@@ -516,13 +541,13 @@ class AchievementDef {
   final int bonusValue;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'condition': condition.toJson(),
-        'bonusKey': bonusKey,
-        'bonusValue': bonusValue,
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'condition': condition.toJson(),
+    'bonusKey': bonusKey,
+    'bonusValue': bonusValue,
+  };
 }
 
 /// A weekly trade/weather shift chosen by the calendar's week seed.
@@ -546,10 +571,10 @@ class WeeklyShiftDef {
   final Season? season;
 
   Map<String, Object?> toJson() => {
-        'id': id,
-        'name': name,
-        'description': description,
-        'effects': effects,
-        if (season != null) 'season': season!.name,
-      };
+    'id': id,
+    'name': name,
+    'description': description,
+    'effects': effects,
+    if (season != null) 'season': season!.name,
+  };
 }
