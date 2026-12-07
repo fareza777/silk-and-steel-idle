@@ -7,3 +7,5 @@
 - flutter_local_notifications is pinned to 22.x: 23.x needs compileSdk 37 (AGP here supports 36).
 - Bash heredocs longer than ~200 lines get cut off in this environment; write large patches to a file first.
 - Content rules: no faces, no music, no shirk, no chance-based rewards, no interest (see README Principles).
+- Release signing: upload key `D:/Keystores/silkandsteel-upload.jks`; copy `D:/Keystores/silkandsteel-keystore.properties` to `android/key.properties` (git-ignored) before `flutter build appbundle --release`. Never commit either file.
+- Privacy policy is hosted in the `fareza777/fareza777.github.io` repo under `silk-and-steel/`; keep it in step with `docs/privacy-policy.md`.
