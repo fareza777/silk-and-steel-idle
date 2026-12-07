@@ -24,27 +24,44 @@ class _BannerSlotState extends ConsumerState<BannerSlot> {
   bool _loaded = false;
   bool _failed = false;
 
+  late final ValueNotifier<bool?> _ready = ref.read(adsProvider).ready;
+
   @override
   void initState() {
     super.initState();
-    if (!ref.read(settingsProvider).adsRemoved) {
+    _ready.addListener(_maybeLoad);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoad());
+  }
+
+  /// Request the banner only once consent allows ads.
+  void _maybeLoad() {
+    if (!mounted || _ad != null) return;
+    if (_ready.value == false) {
+      setState(() => _failed = true);
+      return;
+    }
+    if (_ready.value == true && !ref.read(settingsProvider).adsRemoved) {
       _ad = BannerAd(
         adUnitId: adUnits.banner,
         size: AdSize.banner,
         request: const AdRequest(),
         listener: BannerAdListener(
-          onAdLoaded: (_) => setState(() => _loaded = true),
+          onAdLoaded: (_) {
+            if (mounted) setState(() => _loaded = true);
+          },
           onAdFailedToLoad: (ad, _) {
             ad.dispose();
             if (mounted) setState(() => _failed = true);
           },
         ),
       )..load();
+      setState(() {});
     }
   }
 
   @override
   void dispose() {
+    _ready.removeListener(_maybeLoad);
     _ad?.dispose();
     super.dispose();
   }
@@ -52,17 +69,14 @@ class _BannerSlotState extends ConsumerState<BannerSlot> {
   @override
   Widget build(BuildContext context) {
     final removed = ref.watch(settingsProvider.select((s) => s.adsRemoved));
-    final height = BannerSlot.reservedHeight(
-      removed: removed || _ad == null,
-      failed: _failed,
-    );
+    final height = BannerSlot.reservedHeight(removed: removed, failed: _failed);
     if (height == 0) return const SizedBox.shrink();
     return SafeArea(
       top: false,
       child: SizedBox(
         height: height,
         child: Center(
-          child: _loaded
+          child: _loaded && _ad != null
               ? SizedBox(
                   width: _ad!.size.width.toDouble(),
                   height: _ad!.size.height.toDouble(),

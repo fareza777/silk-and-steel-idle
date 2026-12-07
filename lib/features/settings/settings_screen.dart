@@ -17,7 +17,7 @@ import '../common/cabinet_ui.dart';
 import '../skin/skin.dart';
 
 const String kPrivacyPolicyUrl =
-    'https://f7developer.github.io/privacy/silk-and-steel';
+    'https://fareza777.github.io/silk-and-steel/privacy-policy.html';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -78,6 +78,14 @@ class SettingsScreen extends ConsumerWidget {
             if (v) await ref.read(notificationsProvider).requestPermission();
           },
         ),
+        if (ref.read(adsProvider).privacyOptionsRequired)
+          ListTile(
+            dense: true,
+            leading: Glyph('ring', size: 30),
+            title: const Text('Privacy choices'),
+            subtitle: const Text('Review or change your ad consent.'),
+            onTap: () => ref.read(adsProvider).showPrivacyOptions(),
+          ),
         const BrassRule(label: 'Purchases'),
         ListTile(
           dense: true,
