@@ -12,6 +12,7 @@ class AppSettings {
     this.haptics = true,
     this.adsRemoved = false,
     this.onboarded = false,
+    this.notifications = true,
   });
 
   final ThemeChoice theme;
@@ -21,6 +22,9 @@ class AppSettings {
   final bool adsRemoved;
   final bool onboarded;
 
+  /// Local reminders while the app is closed.
+  final bool notifications;
+
   AppSettings copyWith({
     ThemeChoice? theme,
     bool? sfx,
@@ -28,6 +32,7 @@ class AppSettings {
     bool? haptics,
     bool? adsRemoved,
     bool? onboarded,
+    bool? notifications,
   }) => AppSettings(
     theme: theme ?? this.theme,
     sfx: sfx ?? this.sfx,
@@ -35,6 +40,7 @@ class AppSettings {
     haptics: haptics ?? this.haptics,
     adsRemoved: adsRemoved ?? this.adsRemoved,
     onboarded: onboarded ?? this.onboarded,
+    notifications: notifications ?? this.notifications,
   );
 
   static Future<AppSettings> load(SharedPreferences p) async => AppSettings(
@@ -45,6 +51,7 @@ class AppSettings {
     haptics: p.getBool('haptics') ?? true,
     adsRemoved: p.getBool('adsRemoved') ?? false,
     onboarded: p.getBool('onboarded') ?? false,
+    notifications: p.getBool('notifications') ?? true,
   );
 
   Future<void> save(SharedPreferences p) async {
@@ -54,5 +61,6 @@ class AppSettings {
     await p.setBool('haptics', haptics);
     await p.setBool('adsRemoved', adsRemoved);
     await p.setBool('onboarded', onboarded);
+    await p.setBool('notifications', notifications);
   }
 }

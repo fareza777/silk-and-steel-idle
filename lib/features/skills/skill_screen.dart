@@ -13,6 +13,7 @@ import '../../engine/runners.dart';
 import '../../engine/state/player_state.dart';
 import '../common/cabinet_ui.dart';
 import '../skin/scene_map.dart';
+import '../skin/overlays.dart';
 import '../skin/skin.dart';
 import '../skin/stages.dart';
 
@@ -264,6 +265,7 @@ class _WorkTile extends ConsumerWidget {
                   out.iconKey,
                   size: 64,
                   label: out.name,
+                  tier: out.tier,
                   badge: work.output.qty > 1 ? '×${work.output.qty}' : null,
                 ),
                 const SizedBox(width: 12),
@@ -299,13 +301,24 @@ class _WorkTile extends ConsumerWidget {
                   ),
                 ),
                 if (!blocked)
-                  running
-                      ? Glyph('refresh', size: 34)
-                      : SkinButton(
-                          label: 'Assign',
-                          onPressed: () => _assign(context, ref),
-                          height: 42,
-                        ),
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      running
+                          ? Glyph('refresh', size: 34)
+                          : SkinButton(
+                              label: 'Assign',
+                              onPressed: () => _assign(context, ref),
+                              height: 42,
+                            ),
+                      IconButton(
+                        tooltip: 'Batch or queue',
+                        visualDensity: VisualDensity.compact,
+                        icon: Glyph('add', size: 26),
+                        onPressed: () => _plan(context, ref),
+                      ),
+                    ],
+                  ),
               ],
             ),
             if (work.inputs.isNotEmpty) ...[
@@ -354,8 +367,90 @@ class _WorkTile extends ConsumerWidget {
       return;
     }
     final err = game.start(slot, work.kind, work.id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(err ?? 'Assigned to slot ${slot + 1}.')),
+    showSkinToast(
+      context,
+      err ?? 'Assigned to workshop ${slot + 1}',
+      icon: err == null ? content.item(work.output.itemId).iconKey : null,
+    );
+  }
+
+  /// Choose a batch size, then a workshop to start it in or queue it on.
+  Future<void> _plan(BuildContext context, WidgetRef ref) async {
+    const sizes = <int?>[null, 10, 50, 100, 500];
+    var size = 1;
+    final out = content.item(work.output.itemId);
+    await showSkinDialog<void>(
+      context,
+      title: out.name,
+      icon: out.iconKey,
+      child: StatefulBuilder(
+        builder: (context, setSheet) {
+          final slots = ref.read(gameProvider).state.slots;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'How many?',
+                textAlign: TextAlign.center,
+                style: skinBody(context, size: 14, weight: FontWeight.w800),
+              ),
+              const SizedBox(height: 6),
+              SkinTabs(
+                labels: [for (final n in sizes) n == null ? 'Endless' : '×$n'],
+                selected: size,
+                onSelect: (i) => setSheet(() => size = i),
+              ),
+              const Ornament(label: 'Workshop'),
+              for (final x in slots)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: SkinNote(
+                    onTap: () {
+                      final n = sizes[size];
+                      final ctl = ref.read(gameProvider.notifier);
+                      final err = x.kind == ActivityKind.idle
+                          ? ctl.start(x.index, work.kind, work.id, count: n)
+                          : ctl.enqueue(x.index, work.kind, work.id, count: n);
+                      Navigator.pop(context);
+                      showSkinToast(
+                        context,
+                        err ??
+                            (x.kind == ActivityKind.idle
+                                ? 'Started in workshop ${x.index + 1}'
+                                : 'Queued in workshop ${x.index + 1}'),
+                        body: err == null
+                            ? '${out.name}${n == null ? ' until stopped' : ' ×$n'}'
+                            : null,
+                        icon: err == null ? out.iconKey : null,
+                      );
+                    },
+                    child: Row(
+                      children: [
+                        Text(
+                          '${x.index + 1}',
+                          style: skinTitle(context, size: 18, color: kInk),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            x.kind == ActivityKind.idle
+                                ? 'Free — start now'
+                                : 'After ${_name(x)}${x.queue.isEmpty ? '' : ' (+${x.queue.length} queued)'}',
+                            style: skinBody(context, size: 13.5, color: kInk),
+                          ),
+                        ),
+                        Glyph(
+                          x.kind == ActivityKind.idle ? 'chevron' : 'add',
+                          size: 22,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -384,12 +479,11 @@ class _WorkTile extends ConsumerWidget {
     );
     if (pick == null || !context.mounted) return;
     final err = ref.read(gameProvider.notifier).start(pick, work.kind, work.id);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(err ?? 'Slot ${pick + 1} reassigned.')),
-    );
+    showSkinToast(context, err ?? 'Workshop ${pick + 1} reassigned');
   }
 
   String _name(SlotState s) {
+    if (s.targetId == null) return 'Idle';
     final r = content.recipeOrNull(s.targetId!);
     if (r != null) return content.item(r.output.itemId).name;
     return content.actionOrNull(s.targetId!)?.name ?? s.targetId!;

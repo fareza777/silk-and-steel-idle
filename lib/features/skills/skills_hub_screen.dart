@@ -40,7 +40,7 @@ class _SkillsHubScreenState extends ConsumerState<SkillsHubScreen> {
               crossAxisCount: 2,
               mainAxisSpacing: 6,
               crossAxisSpacing: 6,
-              childAspectRatio: 1.32,
+              childAspectRatio: 1.2,
             ),
             itemCount: skills.length,
             itemBuilder: (_, i) {
@@ -81,7 +81,19 @@ class _SkillsHubScreenState extends ConsumerState<SkillsHubScreen> {
                             overflow: TextOverflow.ellipsis,
                             style: skinTitle(context, size: 16.5),
                           ),
-                          const SizedBox(height: 4),
+                          const SizedBox(height: 2),
+                          Text(
+                            busy
+                                ? 'Level $lv · at work'
+                                : 'Level $lv · ${(progressToNext(xp) * 100).floor()}%',
+                            style: skinBody(
+                              context,
+                              size: 12.5,
+                              weight: FontWeight.w800,
+                              color: busy ? const Color(0xFF2F6B3E) : kInkSoft,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
                           ProgressTube(value: progressToNext(xp), height: 12),
                         ],
                       )

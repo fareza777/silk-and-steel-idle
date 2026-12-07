@@ -10,6 +10,7 @@ import 'app/app_services.dart';
 import 'app/game_controller.dart';
 import 'core/audio/audio_service.dart';
 import 'core/monetization/ads_service.dart';
+import 'core/notify/notification_service.dart';
 import 'core/save/save_repository.dart';
 import 'core/settings/settings.dart';
 import 'data/content/content_seeder.dart';
@@ -32,6 +33,7 @@ Future<void> main() async {
   );
   final ads = AdsService()..adsRemoved = settings.adsRemoved;
   final audio = AudioService();
+  final notify = NotificationService();
 
   final container = ProviderContainer(
     overrides: [
@@ -43,6 +45,7 @@ Future<void> main() async {
       initialSettingsProvider.overrideWithValue(settings),
       adsProvider.overrideWithValue(ads),
       audioProvider.overrideWithValue(audio),
+      notificationsProvider.overrideWithValue(notify),
     ],
   );
 
@@ -56,6 +59,11 @@ Future<void> main() async {
   // Non-critical start-up work after the first frame.
   WidgetsBinding.instance.addPostFrameCallback((_) {
     unawaited(ads.init());
+    unawaited(
+      notify
+          .init(askPermission: settings.onboarded && settings.notifications)
+          .then((_) => notify.cancelAll()),
+    );
     unawaited(
       audio
           .init(

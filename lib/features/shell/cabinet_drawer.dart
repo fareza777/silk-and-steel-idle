@@ -141,6 +141,11 @@ class CabinetDrawer extends ConsumerWidget {
                         'Achievements',
                         const Section(SectionKind.achievements),
                       ),
+                      entry(
+                        'guild_seal_5',
+                        'House & Legacy',
+                        const Section(SectionKind.house),
+                      ),
                       for (final pillar in Pillar.values)
                         Theme(
                           data: Theme.of(

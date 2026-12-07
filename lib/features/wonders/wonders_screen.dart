@@ -5,6 +5,7 @@ import '../../app/game_controller.dart';
 import '../../engine/meta/guild.dart';
 import '../../engine/meta/progression.dart';
 import '../common/cabinet_ui.dart';
+import 'maquette.dart';
 
 class WondersScreen extends ConsumerWidget {
   const WondersScreen({super.key});
@@ -45,6 +46,7 @@ class WondersScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(w.name, style: t.titleMedium),
+              WonderMaquette(stage: stage, stages: w.stages.length, seed: i),
               Narrative(w.description, style: t.bodySmall),
               const SizedBox(height: 6),
               Row(

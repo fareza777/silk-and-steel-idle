@@ -13,6 +13,7 @@ enum SectionKind {
   doctrine,
   wonders,
   compendium,
+  house,
   settings,
   about,
 }

@@ -6,12 +6,15 @@ import '../../core/math/xp_curve.dart';
 import '../../data/content/game_content.dart';
 import '../../data/content/models/defs.dart';
 import '../../engine/bonuses.dart';
+import '../../engine/meta/quests.dart';
 import '../../engine/combat/force_state.dart';
 import '../../engine/state/player_state.dart';
 import '../../engine/trade/networks.dart';
 import '../common/cabinet_ui.dart';
 import '../shell/navigation.dart';
 import '../skin/scene_map.dart';
+import '../atlas/battle_report.dart';
+import '../skin/overlays.dart';
 import '../skin/skin.dart';
 import '../skin/stages.dart';
 
@@ -42,19 +45,32 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
         s.counters.entries
             .where((e) => e.key.startsWith('kills.'))
             .fold<int>(0, (a, e) => a + e.value);
+    final idle = [
+      for (final x in s.slots)
+        if (x.kind == ActivityKind.idle) x,
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(10, 10, 10, 16),
       children: [
         _stage(context, focus, s, content, tick),
-        const SizedBox(height: 4),
+        const SizedBox(height: 6),
+        const _QuestCard(),
         Ornament(
           label: 'Parallel workshops · ${active.length}/${s.unlockedSlots}',
         ),
         for (final slot in s.slots)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: _card(context, slot, s, content, focus?.index == slot.index),
-          ),
+          if (slot.kind != ActivityKind.idle)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: _card(
+                context,
+                slot,
+                s,
+                content,
+                focus?.index == slot.index,
+              ),
+            ),
+        if (idle.isNotEmpty) _freeSlots(context, idle, s),
       ],
     );
   }
@@ -102,6 +118,11 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
       subtitle: '${c.skill(info.skillId).name} · ${sceneTitle(scene)}',
       progress: _progress(slot, s, c, info),
       gainIcon: info.iconKey,
+      gainText: switch (slot.kind) {
+        ActivityKind.gather => '+${c.action(slot.targetId!).outputs.first.qty}',
+        ActivityKind.craft => '+${c.recipe(slot.targetId!).output.qty}',
+        _ => '+1',
+      },
       tick: tick,
       height: 240,
     );
@@ -133,38 +154,16 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
     GameContent c,
     bool focused,
   ) {
-    if (slot.kind == ActivityKind.idle) {
-      return SkinNote(
-        onTap: () => ref
-            .read(sectionProvider.notifier)
-            .go(const Section(SectionKind.skills)),
-        child: Row(
-          children: [
-            const IconWell('water_clock_2', size: 46),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                'Slot ${slot.index + 1} is free — tap to choose work',
-                style: skinBody(
-                  context,
-                  size: 14,
-                  weight: FontWeight.w700,
-                  color: kInk,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
     final info = describeSlot(slot, c);
+    final plan = [
+      if (slot.remaining != null && slot.remaining! > 0)
+        '×${formatQty(slot.remaining!)} left',
+      for (final q in slot.queue.take(2))
+        'then ${_taskName(q, c)}${q.count == null ? '' : ' ×${q.count}'}',
+      if (slot.queue.length > 2) '+${slot.queue.length - 2} more',
+    ].join(' · ');
     return GestureDetector(
-      onLongPress:
-          info.skillId.startsWith('skill.') && slot.kind != ActivityKind.combat
-          ? () => ref
-                .read(sectionProvider.notifier)
-                .go(Section(SectionKind.skill, info.skillId))
-          : null,
+      onLongPress: () => _slotSheet(context, slot),
       child: SkinPanel(
         glow: focused,
         padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
@@ -187,6 +186,18 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
                     c.skill(info.skillId).name,
                     style: skinBody(context, size: 12.5),
                   ),
+                  if (plan.isNotEmpty)
+                    Text(
+                      plan,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: skinBody(
+                        context,
+                        size: 12.5,
+                        weight: FontWeight.w700,
+                        color: kInk,
+                      ),
+                    ),
                   const SizedBox(height: 6),
                   if (slot.stopReason != null)
                     Text(
@@ -207,16 +218,275 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
                 ],
               ),
             ),
-            IconButton(
-              tooltip: 'Stop',
-              icon: Glyph('close', size: 30),
-              onPressed: () => ref.read(gameProvider.notifier).stop(slot.index),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                IconButton(
+                  tooltip: 'Stop',
+                  visualDensity: VisualDensity.compact,
+                  icon: Glyph('close', size: 28),
+                  onPressed: () =>
+                      ref.read(gameProvider.notifier).stop(slot.index),
+                ),
+                IconButton(
+                  tooltip: 'Plan this workshop',
+                  visualDensity: VisualDensity.compact,
+                  icon: Glyph('menu', size: 26),
+                  onPressed: () => _slotSheet(context, slot),
+                ),
+              ],
             ),
           ],
         ),
       ),
     );
   }
+}
+
+extension _DeskExtras on _DeskScreenState {
+  Widget _freeSlots(BuildContext context, List<SlotState> idle, PlayerState s) {
+    final q = currentQuest(s);
+    final c = ref.read(contentProvider);
+    return SkinNote(
+      onTap: () => ref
+          .read(sectionProvider.notifier)
+          .go(
+            q?.skillHint != null
+                ? Section(SectionKind.skill, q!.skillHint)
+                : const Section(SectionKind.skills),
+          ),
+      child: Row(
+        children: [
+          const IconWell('water_clock_2', size: 46),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  idle.length == 1
+                      ? 'Workshop ${idle.first.index + 1} is free'
+                      : '${idle.length} workshops free (${idle.map((x) => x.index + 1).join(', ')})',
+                  style: skinBody(
+                    context,
+                    size: 14.5,
+                    weight: FontWeight.w800,
+                    color: kInk,
+                  ),
+                ),
+                Text(
+                  q?.skillHint != null
+                      ? 'Tap to open ${c.skill(q!.skillHint!).name}'
+                      : 'Tap to choose work in Skills',
+                  style: skinBody(context, size: 13, color: kInkSoft),
+                ),
+              ],
+            ),
+          ),
+          Glyph('chevron', size: 26),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _slotSheet(BuildContext context, SlotState slot) async {
+    final c = ref.read(contentProvider);
+    final info = describeSlot(slot, c);
+    await showSkinDialog<void>(
+      context,
+      title: 'Workshop ${slot.index + 1}',
+      icon: info.iconKey,
+      child: Consumer(
+        builder: (context, ref, _) {
+          final live = ref.watch(
+            gameProvider.select((g) => g.state.slots[slot.index]),
+          );
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                live.kind == ActivityKind.idle
+                    ? 'Idle'
+                    : '${describeSlot(live, c).name}${live.remaining == null ? '' : ' · ×${live.remaining} left'}',
+                textAlign: TextAlign.center,
+                style: skinBody(context, size: 14.5, weight: FontWeight.w800),
+              ),
+              const Ornament(label: 'Queued next'),
+              if (live.queue.isEmpty)
+                Text(
+                  'Nothing queued. In a skill, tap + beside Assign to queue a batch after this one.',
+                  textAlign: TextAlign.center,
+                  style: skinBody(context, size: 13),
+                ),
+              for (var i = 0; i < live.queue.length; i++)
+                Row(
+                  children: [
+                    Text('${i + 1}.', style: skinBody(context, size: 14)),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        '${_taskName(live.queue[i], c)}${live.queue[i].count == null ? ' · until stopped' : ' ×${live.queue[i].count}'}',
+                        style: skinBody(context, size: 14, color: kInk),
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Remove',
+                      icon: Glyph('remove', size: 24),
+                      onPressed: () => ref
+                          .read(gameProvider.notifier)
+                          .dequeue(slot.index, i),
+                    ),
+                  ],
+                ),
+            ],
+          );
+        },
+      ),
+      actions: [
+        if (slot.kind == ActivityKind.combat)
+          Builder(
+            builder: (dc) => SkinButton(
+              label: 'Battle report',
+              style: SkinButtonStyle.verdigris,
+              onPressed: () {
+                Navigator.pop(dc);
+                showBattleReport(context, ref, c.zone(slot.targetId!));
+              },
+            ),
+          ),
+        if (slot.kind == ActivityKind.gather || slot.kind == ActivityKind.craft)
+          Builder(
+            builder: (dc) => SkinButton(
+              label: 'Open skill',
+              style: SkinButtonStyle.verdigris,
+              onPressed: () {
+                Navigator.pop(dc);
+                ref
+                    .read(sectionProvider.notifier)
+                    .go(Section(SectionKind.skill, info.skillId));
+              },
+            ),
+          ),
+        Builder(
+          builder: (dc) =>
+              SkinButton(label: 'Close', onPressed: () => Navigator.pop(dc)),
+        ),
+      ],
+    );
+  }
+}
+
+String _taskName(QueuedTask q, GameContent c) => describeSlot(
+  SlotState(index: 0, kind: q.kind, targetId: q.targetId),
+  c,
+).name;
+
+/// The Guild Charter's current task, with a shortcut and the claim.
+class _QuestCard extends ConsumerWidget {
+  const _QuestCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = ref.watch(gameProvider.select((g) => g.state));
+    final c = ref.watch(contentProvider);
+    final q = currentQuest(s);
+    if (q == null) return const SizedBox.shrink();
+    final have = questMetric(s, q, c);
+    final done = have >= q.amount;
+    final go = _questSection(q);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 2),
+      child: SkinPanel(
+        glow: done,
+        padding: const EdgeInsets.fromLTRB(16, 12, 14, 12),
+        child: Row(
+          children: [
+            IconWell(
+              q.skillHint != null
+                  ? 'skill_${q.skillHint!.substring(6)}'
+                  : 'guild_seal_3',
+              size: 56,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'GUILD CHARTER ${questsClaimed(s) + 1}/${kGuildQuests.length}',
+                    style: skinBody(
+                      context,
+                      size: 11,
+                      weight: FontWeight.w800,
+                      color: const Color(0xFF7A5418),
+                    ),
+                  ),
+                  Text(q.title, style: skinTitle(context, size: 18)),
+                  Text(
+                    q.brief,
+                    style: skinBody(context, size: 13, color: kInk),
+                  ),
+                  const SizedBox(height: 6),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ProgressTube(
+                          value: questProgress(s, q, c),
+                          height: 12,
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        '${formatQty(have.clamp(0, q.amount))}/${formatQty(q.amount)} · ${q.silver} silver',
+                        style: skinBody(
+                          context,
+                          size: 12,
+                          weight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            if (done)
+              SkinButton(
+                label: 'Claim',
+                style: SkinButtonStyle.verdigris,
+                height: 42,
+                onPressed: () {
+                  if (ref.read(gameProvider.notifier).claimGuildQuest()) {
+                    showSkinToast(
+                      context,
+                      'Charter task complete',
+                      body: '${q.title} · +${q.silver} silver',
+                      icon: 'guild_seal_3',
+                    );
+                  }
+                },
+              )
+            else if (go != null)
+              SkinButton(
+                label: 'Go',
+                height: 42,
+                onPressed: () => ref.read(sectionProvider.notifier).go(go),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+Section? _questSection(GuildQuest q) {
+  if (q.skillHint != null) return Section(SectionKind.skill, q.skillHint);
+  if (q.metric == QuestMetric.equipped) return const Section(SectionKind.force);
+  if (q.metric == QuestMetric.active) return const Section(SectionKind.skills);
+  if (q.target.startsWith('clear.')) return const Section(SectionKind.atlas);
+  if (q.target == 'silverEarned') return const Section(SectionKind.bank);
+  if (q.target.startsWith('ledger.')) return const Section(SectionKind.ledger);
+  return null;
 }
 
 class SlotInfo {

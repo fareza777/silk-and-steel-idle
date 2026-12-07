@@ -86,13 +86,27 @@ class _ActivityStageState extends State<ActivityStage>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            Image.asset(
-              'assets/scenes/${widget.scene}.webp',
-              fit: BoxFit.cover,
-              gaplessPlayback: true,
-              filterQuality: FilterQuality.medium,
-              errorBuilder: (_, _, _) =>
-                  const ColoredBox(color: Color(0xFF1E140C)),
+            // A slow camera drift keeps the baked diorama alive.
+            AnimatedBuilder(
+              animation: _c,
+              builder: (_, child) {
+                final k = _clock / 18;
+                return Transform.translate(
+                  offset: Offset(math.sin(k) * 6, math.cos(k * .7) * 3),
+                  child: Transform.scale(
+                    scale: 1.06 + .02 * math.sin(k * .5),
+                    child: child,
+                  ),
+                );
+              },
+              child: Image.asset(
+                'assets/scenes/${widget.scene}.webp',
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.medium,
+                errorBuilder: (_, _, _) =>
+                    const ColoredBox(color: Color(0xFF1E140C)),
+              ),
             ),
             // Vignette to seat the scene into the frame.
             const DecoratedBox(

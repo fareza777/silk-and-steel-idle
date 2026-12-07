@@ -175,6 +175,7 @@ FightResult resolveFight(
   List<BattleOrder> orders, {
   int bandages = 0,
   double bandageHeal = 0,
+  List<String>? log,
 }) {
   bool on(OrderAction a) => orders.any((o) => o.enabled && o.action == a);
   BattleOrder? order(OrderAction a) =>
@@ -182,6 +183,8 @@ FightResult resolveFight(
   final total = force.fold<double>(0, (a, f) => a + f.maxHp);
   var used = 0;
   var rounds = 0;
+  var battered = false;
+  String pctOf(double hp) => '${(hp / total * 100).clamp(0, 100).round()}%';
   while (rounds < kMaxRounds) {
     rounds++;
     final aliveForce = force.where((f) => f.alive).toList();
@@ -196,6 +199,10 @@ FightResult resolveFight(
       Fighter t = targets.first;
       if (f.siege > 0 && on(OrderAction.fireSiege)) {
         t = targets.firstWhere((x) => x.fortification > 0, orElse: () => t);
+        if (log != null && !battered && t.fortification > 0) {
+          battered = true;
+          log.add('Orders: ${f.name} batters the ${t.name}.');
+        }
       } else if (on(OrderAction.focusArchers)) {
         t = targets.firstWhere(
           (x) => x.role == CombatRole.archer,
@@ -203,6 +210,9 @@ FightResult resolveFight(
         );
       }
       t.hp -= _damage(f, t);
+      if (log != null && !t.alive) {
+        log.add('Round $rounds: ${f.name} brings down the ${t.name}.');
+      }
     }
     // Foes strike the front-most line.
     for (final e in foes.where((x) => x.alive)) {
@@ -210,6 +220,9 @@ FightResult resolveFight(
         ..sort((a, b) => a.line - b.line);
       if (front.isEmpty) break;
       front.first.hp -= _damage(e, front.first);
+      if (log != null && !front.first.alive) {
+        log.add('Round $rounds: the ${e.name} breaks our ${front.first.name}.');
+      }
     }
     // Medics and bandages.
     for (final m in force.where((x) => x.alive && x.healing > 0)) {
@@ -233,6 +246,12 @@ FightResult resolveFight(
     if (retreat != null &&
         hpNow / total * 100 < retreat.threshold &&
         foes.any((x) => x.alive)) {
+      if (log != null) {
+        if (used > 0) log.add('$used bandages applied at the front.');
+        log.add(
+          'Round $rounds: force at ${pctOf(hpNow)} — orders call the retreat.',
+        );
+      }
       return FightResult(
         won: false,
         retreated: true,
@@ -245,6 +264,14 @@ FightResult resolveFight(
   }
   final hpLeft = force.fold<double>(0, (a, f) => a + math.max(0, f.hp)) / total;
   final won = foes.every((x) => !x.alive) && force.any((x) => x.alive);
+  if (log != null) {
+    if (used > 0) log.add('$used bandages applied at the front.');
+    log.add(
+      won
+          ? 'Won in $rounds rounds · force at ${pctOf(hpLeft * total)}.'
+          : 'Overwhelmed after $rounds rounds.',
+    );
+  }
   return FightResult(
     won: won,
     retreated: false,

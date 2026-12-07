@@ -128,10 +128,19 @@ class RunOutcome {
   final Map<String, int> xp = {};
   final Map<String, int> counters = {};
   int silver = 0;
+
+  /// Force HP fraction left after the last encounter fought.
+  double hpLeft = 1;
 }
 
 /// Simulate one complete run with the bank as it is now.
-RunOutcome simulateRun(PlayerState s, ZoneDef z, int run, GameContent c) {
+RunOutcome simulateRun(
+  PlayerState s,
+  ZoneDef z,
+  int run,
+  GameContent c, {
+  List<String>? log,
+}) {
   final realm = c.realms.firstWhere((r) => r.id == z.realmId);
   final season = cal
       .stampFor(DateTime.fromMillisecondsSinceEpoch(s.lastSimMs))
@@ -199,16 +208,22 @@ RunOutcome simulateRun(PlayerState s, ZoneDef z, int run, GameContent c) {
   var xpPool = 0.0;
   var silver = 0;
   var arrowsUsed = 0;
+  var hpLeft = 1.0;
   for (final group in encounters) {
     wave++;
     final foes = [for (final e in group) enemyFighter(e, season, c)];
+    log?.add(
+      'Encounter $wave/${encounters.length}: ${group.map((e) => e.name).join(', ')}',
+    );
     final r = resolveFight(
       fighters,
       foes,
       s.force.orders,
       bandages: bandageItem.isEmpty ? 0 : (bank[bandageItem] ?? 0),
       bandageHeal: bandageHeal,
+      log: log,
     );
+    hpLeft = r.hpLeft;
     if (bandageItem.isNotEmpty) take(bandageItem, r.bandagesUsed);
     arrowsUsed += r.rounds ~/ 3;
     ms += kTravelMs + r.rounds * kRoundMs;
@@ -230,7 +245,9 @@ RunOutcome simulateRun(PlayerState s, ZoneDef z, int run, GameContent c) {
     }
   }
 
-  final out = RunOutcome(ms, won, retreated, wave)..silver = silver;
+  final out = RunOutcome(ms, won, retreated, wave)
+    ..silver = silver
+    ..hpLeft = hpLeft;
   // Supplies consumed.
   bank.forEach((k, v) {
     final d = v - (s.bank[k] ?? 0);
@@ -329,4 +346,47 @@ SlotOutcome runCombat(PlayerState s, SlotState slot, int dtMs, GameContent c) {
     completions: runs,
     counters: Map.unmodifiable(counters),
   );
+}
+
+/// What the next run of [z] would look like, without changing anything.
+class BattleForecast {
+  const BattleForecast(this.run, this.log, this.power, this.threat);
+  final RunOutcome run;
+  final List<String> log;
+
+  /// Rough strength of the force that would march, and of the zone's
+  /// toughest encounter (same scale).
+  final int power;
+  final int threat;
+}
+
+double _strength(Fighter f) => math.sqrt(math.max(0, f.maxHp * f.attack));
+
+/// Simulate the next run exactly as the engine would, with a battle log.
+BattleForecast forecastZone(PlayerState s, ZoneDef z, GameContent c) {
+  final slot = s.slots
+      .where((x) => x.isActive && x.targetId == z.id)
+      .firstOrNull;
+  final run = (slot?.carry['run'] ?? 0).toInt();
+  final log = <String>[];
+  final r = simulateRun(s, z, run, c, log: log);
+  final season = cal
+      .stampFor(DateTime.fromMillisecondsSinceEpoch(s.lastSimMs))
+      .season;
+  final power = combatUnits(
+    s,
+    z,
+    c,
+  ).fold<double>(0, (a, u) => a + _strength(unitFighter(u, s, c)));
+  var threat = 0.0;
+  for (final group in encountersFor(z, run, c)) {
+    threat = math.max(
+      threat,
+      group.fold<double>(
+        0,
+        (a, e) => a + _strength(enemyFighter(e, season, c)),
+      ),
+    );
+  }
+  return BattleForecast(r, log, power.round(), threat.round());
 }

@@ -9,6 +9,35 @@ const int kStartingSilver = 250;
 
 enum ActivityKind { idle, gather, craft, combat, caravan, convoy }
 
+/// Work waiting in a slot's queue: started when the current task finishes.
+class QueuedTask {
+  const QueuedTask(this.kind, this.targetId, {this.count});
+  final ActivityKind kind;
+  final String targetId;
+
+  /// Repetitions to run, or null for "until stopped".
+  final int? count;
+
+  Map<String, Object?> toJson() => {
+    'kind': kind.name,
+    'targetId': targetId,
+    if (count != null) 'count': count,
+  };
+
+  static QueuedTask? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    final kind = ActivityKind.values.asNameMap()[raw['kind']];
+    final target = raw['targetId'];
+    if (kind == null || kind == ActivityKind.idle || target is! String) {
+      return null;
+    }
+    return QueuedTask(kind, target, count: (raw['count'] as num?)?.toInt());
+  }
+}
+
+/// Most tasks a slot can hold in its queue.
+const int kMaxQueue = 5;
+
 /// One parallel work slot.
 class SlotState {
   const SlotState({
@@ -18,6 +47,8 @@ class SlotState {
     this.progressMs = 0,
     this.carry = const {},
     this.stopReason,
+    this.remaining,
+    this.queue = const [],
   });
 
   final int index;
@@ -35,7 +66,22 @@ class SlotState {
   /// Why the slot stopped on its own (out of inputs, level too low…).
   final String? stopReason;
 
-  bool get isActive => kind != ActivityKind.idle && stopReason == null;
+  /// Repetitions left in a batch (gather/craft), or null for endless work.
+  /// 0 means the batch is done and the next queued task starts at the next
+  /// simulation boundary.
+  final int? remaining;
+
+  /// Tasks to start, in order, when the current one finishes or stops.
+  final List<QueuedTask> queue;
+
+  bool get isActive =>
+      kind != ActivityKind.idle && stopReason == null && remaining != 0;
+
+  /// Finished or stopped, with more work waiting in the queue.
+  bool get awaitingNext =>
+      kind != ActivityKind.idle &&
+      queue.isNotEmpty &&
+      (remaining == 0 || stopReason != null);
 
   SlotState copyWith({
     ActivityKind? kind,
@@ -45,6 +91,9 @@ class SlotState {
     String? stopReason,
     bool clearStop = false,
     bool clearTarget = false,
+    int? remaining,
+    bool clearRemaining = false,
+    List<QueuedTask>? queue,
   }) => SlotState(
     index: index,
     kind: kind ?? this.kind,
@@ -52,6 +101,8 @@ class SlotState {
     progressMs: progressMs ?? this.progressMs,
     carry: carry ?? this.carry,
     stopReason: clearStop ? null : (stopReason ?? this.stopReason),
+    remaining: clearRemaining ? null : (remaining ?? this.remaining),
+    queue: queue ?? this.queue,
   );
 
   /// A cleared slot of the same index.
@@ -64,6 +115,8 @@ class SlotState {
     'progressMs': progressMs,
     if (carry.isNotEmpty) 'carry': carry,
     if (stopReason != null) 'stopReason': stopReason,
+    if (remaining != null) 'remaining': remaining,
+    if (queue.isNotEmpty) 'queue': [for (final q in queue) q.toJson()],
   };
 
   factory SlotState.fromJson(Map<String, Object?> j) => SlotState(
@@ -76,6 +129,11 @@ class SlotState {
         e.key as String: (e.value as num).toDouble(),
     },
     stopReason: j['stopReason'] as String?,
+    remaining: (j['remaining'] as num?)?.toInt(),
+    queue: List.unmodifiable([
+      for (final q in (j['queue'] as List?) ?? const [])
+        ?QueuedTask.fromJson(q),
+    ]),
   );
 }
 

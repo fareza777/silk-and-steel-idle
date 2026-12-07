@@ -174,10 +174,11 @@ SlotOutcome _run(
   var t = dtMs;
   var total = 0;
   var pool = 0;
+  var left = slot.remaining;
   String? stop;
   String? missing;
 
-  while (t > 0) {
+  while (t > 0 && left != 0) {
     final mLevel = levelForXp(mastery, maxLevel: kMaxMasteryLevel);
     final d = b.actionDurationMs(w.baseMs, w.skill, mLevel);
     if (p >= d) p = d;
@@ -195,6 +196,7 @@ SlotOutcome _run(
         math.max(1, ((need - (carry['mxp'] ?? 0)) / mxpEach).ceil()),
       );
     }
+    if (left != null) n = math.min(n, left);
     for (final i in w.inputs) {
       final have = s.qty(i.itemId) + (items[i.itemId] ?? 0);
       n = math.min(n, have ~/ i.qty);
@@ -211,6 +213,7 @@ SlotOutcome _run(
     t -= n * d - p;
     p = 0;
     total += n;
+    if (left != null) left -= n;
 
     // Inputs, with preserve chance.
     if (w.inputs.isNotEmpty) {
@@ -264,11 +267,15 @@ SlotOutcome _run(
       .where((e) => e.value > 0)
       .fold<int>(0, (a, e) => a + e.value);
   return SlotOutcome(
-    slot: slot.copyWith(
-      progressMs: p,
-      carry: Map.unmodifiable(carry),
-      stopReason: stop,
-    ),
+    // A finished batch with nothing queued frees the slot.
+    slot: left == 0 && slot.queue.isEmpty
+        ? slot.cleared()
+        : slot.copyWith(
+            progressMs: p,
+            carry: Map.unmodifiable(carry),
+            stopReason: stop,
+            remaining: left,
+          ),
     items: Map.unmodifiable(items),
     xp: total > 0 ? {w.skill.id: xp} : const {},
     masteryId: w.id,

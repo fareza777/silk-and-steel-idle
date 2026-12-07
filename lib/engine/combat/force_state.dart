@@ -163,8 +163,61 @@ const List<BattleOrder> kDefaultOrders = [
   ),
 ];
 
+/// A saved formation: each unit's role and gear, and the battle orders.
+class ForcePreset {
+  const ForcePreset({
+    required this.name,
+    required this.roles,
+    required this.gear,
+    required this.orders,
+  });
+  final String name;
+  final List<UnitRole> roles;
+  final List<Map<GearSlot, String>> gear;
+  final List<BattleOrder> orders;
+
+  Map<String, Object?> toJson() => {
+    'name': name,
+    'roles': [for (final r in roles) r.name],
+    'gear': [
+      for (final g in gear) {for (final e in g.entries) e.key.name: e.value},
+    ],
+    'orders': [for (final o in orders) o.toJson()],
+  };
+
+  static ForcePreset? fromJson(Object? raw) {
+    if (raw is! Map) return null;
+    return ForcePreset(
+      name: raw['name'] as String? ?? 'Preset',
+      roles: [
+        for (final r in (raw['roles'] as List?) ?? const [])
+          UnitRole.values.asNameMap()[r] ?? UnitRole.vanguard,
+      ],
+      gear: [
+        for (final g in (raw['gear'] as List?) ?? const [])
+          {
+            for (final e in (g as Map).entries)
+              if (GearSlot.values.asNameMap()[e.key] != null)
+                GearSlot.values.asNameMap()[e.key]!: e.value as String,
+          },
+      ],
+      orders: [
+        for (final o in (raw['orders'] as List?) ?? const [])
+          BattleOrder.fromJson(Map<String, Object?>.from(o as Map)),
+      ],
+    );
+  }
+}
+
+/// Saved formations the player can keep.
+const int kPresetSlots = 3;
+
 class ForceState {
-  const ForceState({required this.units, this.orders = kDefaultOrders});
+  const ForceState({
+    required this.units,
+    this.orders = kDefaultOrders,
+    this.presets = const [null, null, null],
+  });
 
   /// Day 1: a vanguard and a bladesman.
   factory ForceState.initial() => const ForceState(
@@ -177,12 +230,24 @@ class ForceState {
   final List<UnitState> units;
   final List<BattleOrder> orders;
 
-  ForceState copyWith({List<UnitState>? units, List<BattleOrder>? orders}) =>
-      ForceState(units: units ?? this.units, orders: orders ?? this.orders);
+  /// [kPresetSlots] entries; null where nothing is saved.
+  final List<ForcePreset?> presets;
+
+  ForceState copyWith({
+    List<UnitState>? units,
+    List<BattleOrder>? orders,
+    List<ForcePreset?>? presets,
+  }) => ForceState(
+    units: units ?? this.units,
+    orders: orders ?? this.orders,
+    presets: presets ?? this.presets,
+  );
 
   Map<String, Object?> toJson() => {
     'units': [for (final u in units) u.toJson()],
     'orders': [for (final o in orders) o.toJson()],
+    if (presets.any((p) => p != null))
+      'presets': [for (final p in presets) p?.toJson()],
   };
 
   factory ForceState.fromJson(Object? raw) {
@@ -195,9 +260,14 @@ class ForceState {
       for (final o in (raw['orders'] as List?) ?? const [])
         BattleOrder.fromJson(Map<String, Object?>.from(o as Map)),
     ];
+    final presets = (raw['presets'] as List?) ?? const [];
     return ForceState(
       units: units.isEmpty ? ForceState.initial().units : units,
       orders: orders.isEmpty ? kDefaultOrders : orders,
+      presets: List.unmodifiable([
+        for (var i = 0; i < kPresetSlots; i++)
+          i < presets.length ? ForcePreset.fromJson(presets[i]) : null,
+      ]),
     );
   }
 }

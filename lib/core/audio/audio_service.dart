@@ -11,7 +11,8 @@ enum Ambience { wind, waves }
 
 class AudioService {
   final Map<Sfx, AudioPlayer> _sfx = {};
-  final AudioPlayer _amb = AudioPlayer(playerId: 'ambience');
+  // Created on first use so tests without the plugin never touch it.
+  late final AudioPlayer _amb = AudioPlayer(playerId: 'ambience');
   bool sfxOn = true;
   bool ambienceOn = true;
   bool hapticsOn = true;
@@ -53,6 +54,14 @@ class AudioService {
     if (p == null) return;
     unawaited(
       p.stop().then((_) => p.setVolume(volume)).then((_) => p.resume()),
+    );
+  }
+
+  /// A tactile pulse for milestones (level up, quest claimed).
+  void buzz({bool strong = false}) {
+    if (!hapticsOn) return;
+    unawaited(
+      strong ? HapticFeedback.mediumImpact() : HapticFeedback.lightImpact(),
     );
   }
 

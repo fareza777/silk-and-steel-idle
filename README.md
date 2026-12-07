@@ -15,6 +15,11 @@ A portrait idle RPG for Android by **F7 Developer**: land Silk Road caravans, ma
 - **Expedition force** of 2 → 8 units with **18 gear slots** each and consumable supply bays.
 - **Automated caravans and convoys** (honest spot arbitrage), **650-node Doctrine Web**, **24 Grand Wonders × 25 stages**, **759 achievements**, 42 weekly shifts, daily/weekly contracts, the **Daily Caravan Ledger**.
 - **4 → 20 parallel slots**, deterministic **offline progression** (12 h cap, +2 h rewarded tokens, 24 h max) and five **discovery layers**.
+- **Batches and work queues** per slot (×10/×50/×100/×500 or endless, up to 5 queued tasks, resolved on the same deterministic grid offline).
+- **Guild Charter**: 15 fixed first tasks with plain silver rewards that teach gather → refine → craft → equip → march → sell.
+- **Exact battle forecasts and battle logs** for every zone, force power vs. toughest encounter, and **3 saved formations**.
+- **Dynasty Legacy**: hand the house to an heir for permanent +2% XP / +1% speed per Legacy point (achievements kept, no chance, no interest).
+- **Local reminders** (workshop stopped, offline cap reached, daily ledger), House & Legacy records with a next-hour projection, weekly price trends in the Bazaar.
 - **1,158 Blender-baked icons**, a baked emblem and adaptive launcher icon; synthesised SFX and ambience (no music).
 
 ## Art pipeline

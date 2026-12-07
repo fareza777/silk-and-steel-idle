@@ -2,7 +2,9 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../core/calendar/game_calendar.dart';
 import '../../core/theme/app_theme.dart';
+import '../../data/content/models/defs.dart' show Quality;
 import '../common/cabinet_ui.dart';
 
 /// Baked UI kit (see art/blender/ui_kit.py). Slice insets are in source px.
@@ -80,6 +82,7 @@ class _CabinetBackdropState extends State<CabinetBackdrop>
           fit: BoxFit.cover,
           filterQuality: FilterQuality.medium,
         ),
+        IgnorePointer(child: ColoredBox(color: ambientTint(DateTime.now()))),
         IgnorePointer(
           child: RepaintBoundary(
             child: AnimatedBuilder(
@@ -93,6 +96,20 @@ class _CabinetBackdropState extends State<CabinetBackdrop>
       ],
     );
   }
+}
+
+/// A faint wash over the desk: the in-game season, and dusk at night.
+Color ambientTint(DateTime now) {
+  final season = stampFor(now).season;
+  final base = switch (season) {
+    Season.spring => const Color(0x0C6FA060),
+    Season.summer => const Color(0x0EE0A040),
+    Season.autumn => const Color(0x10B06030),
+    Season.winter => const Color(0x125A7FA8),
+  };
+  final h = now.hour;
+  final night = h >= 20 || h < 6;
+  return night ? Color.alphaBlend(const Color(0x22140A20), base) : base;
 }
 
 class _LampAndDust extends CustomPainter {
@@ -368,11 +385,19 @@ class IconWell extends StatelessWidget {
     this.size = 64,
     this.label,
     this.badge,
+    this.tier,
+    this.quality,
   });
   final String iconKey;
   final double size;
   final String? label;
   final String? badge;
+
+  /// Item tier: draws a material-coloured rim.
+  final int? tier;
+
+  /// Upgraded quality: a coloured gem in the top corner.
+  final Quality? quality;
 
   @override
   Widget build(BuildContext context) => SizedBox.square(
@@ -393,6 +418,49 @@ class IconWell extends StatelessWidget {
             child: BakedIcon(iconKey, size: size * .78, label: label),
           ),
         ),
+        if (tier != null)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(size * .16),
+                  border: Border.all(
+                    color: tierColor(tier!).withValues(alpha: .85),
+                    width: size > 50 ? 2.2 : 1.6,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        if (quality != null && quality != Quality.standard)
+          Positioned(
+            right: size * .08,
+            top: size * .08,
+            child: Container(
+              width: size * .16,
+              height: size * .16,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: qualityColor(quality!),
+                border: Border.all(color: kParchment, width: 1),
+                boxShadow: const [BoxShadow(blurRadius: 3)],
+              ),
+            ),
+          ),
+        if (tier != null && size >= 56)
+          Positioned(
+            left: size * .07,
+            top: size * .05,
+            child: Text(
+              'T$tier',
+              style: TextStyle(
+                color: kParchment,
+                fontWeight: FontWeight.w900,
+                fontSize: size * .15,
+                shadows: const [Shadow(blurRadius: 3, color: Colors.black)],
+              ),
+            ),
+          ),
         if (badge != null)
           Positioned(
             right: -2,
@@ -623,3 +691,30 @@ TextStyle skinBody(
 
 /// Shared palette for faint helpers.
 Color skinGold(BuildContext c) => palette(c).brass;
+
+/// Rim colour for an item tier: bronze → iron → crucible steel →
+/// pattern-welded → gilded → inlaid, three tiers each.
+Color tierColor(int tier) => switch ((tier - 1) ~/ 3) {
+  0 => const Color(0xFFB0773E),
+  1 => const Color(0xFF8C8F93),
+  2 => const Color(0xFF5E87A8),
+  3 => const Color(0xFF7D5BA6),
+  4 => const Color(0xFFD8A84E),
+  _ => const Color(0xFF3FA39A),
+};
+
+String tierMaterial(int tier) => switch ((tier - 1) ~/ 3) {
+  0 => 'Bronze',
+  1 => 'Iron',
+  2 => 'Crucible steel',
+  3 => 'Pattern-welded',
+  4 => 'Gilded',
+  _ => 'Inlaid',
+};
+
+Color qualityColor(Quality q) => switch (q) {
+  Quality.standard => kParchment,
+  Quality.fine => const Color(0xFF4F9A5B),
+  Quality.superior => const Color(0xFF3D7FC4),
+  Quality.masterwork => const Color(0xFFE0A030),
+};

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/app_services.dart';
 import '../../app/game_controller.dart';
 import '../about/about_screen.dart';
+import '../house/house_screen.dart';
 import '../achievements/achievements_screen.dart';
 import '../atlas/atlas_screen.dart';
 import '../force/force_screen.dart';
@@ -24,7 +25,7 @@ import 'bottom_nav.dart';
 import 'top_beam.dart';
 import 'navigation.dart';
 import 'offline_report_dialog.dart';
-import '../common/cabinet_ui.dart';
+import '../skin/overlays.dart';
 
 class ShellScreen extends ConsumerStatefulWidget {
   const ShellScreen({super.key});
@@ -41,33 +42,34 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
 
   void _showEvents() {
     if (!mounted) return;
+    var delay = 0;
     for (final e in ref.read(gameProvider.notifier).takeEvents()) {
       if (e.major) {
-        showDialog<void>(
-          context: context,
-          builder: (c) => AlertDialog(
-            icon: const BakedIcon('compass_4', size: 64),
-            title: Text(e.title, textAlign: TextAlign.center),
-            content: Text(
-              e.body,
-              textAlign: TextAlign.center,
-              style: Theme.of(c).textTheme.titleMedium,
-            ),
-            actions: [
-              FilledButton(
-                onPressed: () => Navigator.pop(c),
-                child: const Text('Onward'),
-              ),
-            ],
+        showSkinDialog<void>(
+          context,
+          title: e.title,
+          icon: 'compass_4',
+          child: Text(
+            e.body,
+            textAlign: TextAlign.center,
+            style: skinTitle(context, size: 18, color: kInkSoft),
           ),
+          actions: [
+            Builder(
+              builder: (c) => SkinButton(
+                label: 'Onward',
+                onPressed: () => Navigator.pop(c),
+              ),
+            ),
+          ],
         );
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('${e.title} — ${e.body}'),
-            duration: const Duration(seconds: 3),
-          ),
-        );
+        Future<void>.delayed(Duration(milliseconds: delay), () {
+          if (mounted) {
+            showSkinToast(context, e.title, body: e.body, icon: e.icon);
+          }
+        });
+        delay += 1100;
       }
     }
   }
@@ -90,10 +92,8 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       }
     });
     ref.listen(sectionProvider, (prev, next) {
-      // Interstitials only on manual moves between major pages, with cooldown.
-      if (prev?.kind != next.kind &&
-          (next.kind == SectionKind.bank ||
-              next.kind == SectionKind.compendium)) {
+      // Interstitials only when leaving the Atlas by hand, with cooldown.
+      if (prev?.kind == SectionKind.atlas && next.kind != SectionKind.atlas) {
         ref.read(adsProvider).maybeShowInterstitial();
       }
     });
@@ -115,6 +115,7 @@ class _ShellScreenState extends ConsumerState<ShellScreen> {
       SectionKind.doctrine => ('Doctrine Web', const DoctrineScreen()),
       SectionKind.wonders => ('Grand Wonders', const WondersScreen()),
       SectionKind.compendium => ('Compendium', const CompendiumScreen()),
+      SectionKind.house => ('House & Legacy', const HouseScreen()),
       SectionKind.settings => ('Settings', const SettingsScreen()),
       SectionKind.about => ('About', const AboutScreen()),
     };

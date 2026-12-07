@@ -66,6 +66,18 @@ class SettingsScreen extends ConsumerWidget {
           value: s.haptics,
           onChanged: (v) => ctl.update((x) => x.copyWith(haptics: v)),
         ),
+        SwitchListTile(
+          dense: true,
+          title: const Text('Reminders'),
+          subtitle: const Text(
+            'A notice when a workshop stops, the offline limit is reached or the ledger opens.',
+          ),
+          value: s.notifications,
+          onChanged: (v) async {
+            await ctl.update((x) => x.copyWith(notifications: v));
+            if (v) await ref.read(notificationsProvider).requestPermission();
+          },
+        ),
         const BrassRule(label: 'Purchases'),
         ListTile(
           dense: true,

@@ -127,3 +127,51 @@ PlayerState updateOrder(PlayerState s, int i, BattleOrder o) {
   orders[i] = o;
   return s.copyWith(force: s.force.copyWith(orders: List.unmodifiable(orders)));
 }
+
+/// Save the current roles, gear and orders into preset [i].
+PlayerState savePreset(PlayerState s, int i, String name) {
+  final presets = [...s.force.presets];
+  presets[i] = ForcePreset(
+    name: name,
+    roles: [for (final u in s.force.units) u.role],
+    gear: [for (final u in s.force.units) Map.unmodifiable(u.gear)],
+    orders: s.force.orders,
+  );
+  return s.copyWith(
+    force: s.force.copyWith(presets: List.unmodifiable(presets)),
+  );
+}
+
+/// Load preset [i]: gear goes back to the bank, then the saved pieces are
+/// re-equipped where the bank still has them. Returns the state and how many
+/// saved pieces were missing.
+(PlayerState, int) loadPreset(PlayerState s, int i, GameContent c) {
+  final p = s.force.presets[i];
+  if (p == null) return (s, 0);
+  var next = s;
+  var missing = 0;
+  for (var u = 0; u < next.force.units.length && u < p.roles.length; u++) {
+    for (final slot in [...next.force.units[u].gear.keys]) {
+      next = unequip(next, u, slot);
+    }
+    next = setRole(next, u, p.roles[u]);
+  }
+  for (var u = 0; u < next.force.units.length && u < p.gear.length; u++) {
+    for (final e in p.gear[u].entries) {
+      final item = c.itemOrNull(e.value);
+      if (item == null ||
+          !fitsSlot(item, e.key) ||
+          (!e.key.isSupplyBay && next.qty(e.value) < 1)) {
+        missing++;
+        continue;
+      }
+      next = equip(next, u, e.key, e.value, c);
+    }
+  }
+  if (ordersEditable(next) && p.orders.isNotEmpty) {
+    next = next.copyWith(
+      force: next.force.copyWith(orders: List.unmodifiable(p.orders)),
+    );
+  }
+  return (next, missing);
+}

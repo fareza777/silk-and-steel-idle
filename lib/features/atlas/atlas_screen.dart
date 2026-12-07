@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/game_controller.dart';
-import '../../core/theme/palettes.dart';
 import '../../data/content/game_content.dart';
 import '../../data/content/models/defs.dart';
 import '../../engine/combat/zone_runner.dart';
@@ -10,7 +9,11 @@ import '../../engine/state/player_state.dart';
 import '../../engine/combat/force_state.dart';
 import '../common/cabinet_ui.dart';
 import '../skin/stages.dart';
+import '../skin/overlays.dart';
 import '../skin/skin.dart';
+import 'battle_report.dart';
+import 'dart:math' as math;
+import '../../engine/meta/progression.dart';
 
 /// The continental & maritime atlas: realms, then their zones.
 class AtlasScreen extends ConsumerStatefulWidget {
@@ -26,8 +29,6 @@ class _AtlasScreenState extends ConsumerState<AtlasScreen> {
   Widget build(BuildContext context) {
     final content = ref.watch(contentProvider);
     final s = ref.watch(gameProvider.select((g) => g.state));
-    final t = Theme.of(context).textTheme;
-    final p = palette(context);
     if (_realm != null) {
       return _RealmView(
         realmId: _realm!,
@@ -49,91 +50,155 @@ class _AtlasScreenState extends ConsumerState<AtlasScreen> {
             ),
           ),
         SliverPadding(
-          padding: EdgeInsets.zero,
-          sliver: _realmGrid(context, content, s, t, p),
+          padding: const EdgeInsets.fromLTRB(8, 8, 8, 20),
+          sliver: SliverToBoxAdapter(child: _routeMap(context, content, s)),
         ),
       ],
     );
   }
 
-  Widget _realmGrid(
+  /// The sixteen realms as stops on one winding route across the parchment.
+  Widget _routeMap(BuildContext context, GameContent content, PlayerState s) {
+    const rowH = 132.0;
+    final realms = content.realms;
+    return SkinPanel(
+      padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth;
+          Offset at(int i) =>
+              Offset(w * (i.isEven ? .3 : .7), rowH * i + rowH * .42);
+          final states = [
+            for (final r in realms)
+              (
+                open: realmOpen(s, r, content),
+                known:
+                    r.index == 1 ||
+                    s.flags.contains(r.isMaritime ? 'layer.3' : 'layer.2'),
+                taken: zoneCleared(s, 'zone.${r.id.substring(6)}.stronghold.1'),
+              ),
+          ];
+          return SizedBox(
+            height: rowH * realms.length,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _RoutePainter(
+                      [for (var i = 0; i < realms.length; i++) at(i)],
+                      [for (final x in states) x.open],
+                      realms.map((r) => r.isMaritime).toList(),
+                    ),
+                  ),
+                ),
+                for (var i = 0; i < realms.length; i++)
+                  Positioned(
+                    left: at(i).dx - 70,
+                    top: at(i).dy - 46,
+                    width: 140,
+                    child: _realmNode(
+                      context,
+                      content,
+                      s,
+                      realms[i],
+                      states[i].open,
+                      states[i].known,
+                      states[i].taken,
+                    ),
+                  ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _realmNode(
     BuildContext context,
     GameContent content,
     PlayerState s,
-    TextTheme t,
-    CabinetPalette p,
+    RealmDef r,
+    bool open,
+    bool known,
+    bool taken,
   ) {
-    return SliverGrid.builder(
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: 8,
-        crossAxisSpacing: 8,
-        childAspectRatio: 1.05,
-      ),
-      itemCount: content.realms.length,
-      itemBuilder: (_, i) {
-        final r = content.realms[i];
-        final open = realmOpen(s, r, content);
-        final known =
-            open ||
-            r.index == 1 ||
-            s.flags.contains(r.isMaritime ? 'layer.3' : 'layer.2');
-        return LedgerCard(
-          highlight: open,
-          onTap: open ? () => setState(() => _realm = r.id) : null,
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    final zones = content.zones.where((z) => z.realmId == r.id).toList();
+    final cleared = zones.where((z) => zoneCleared(s, z.id)).length;
+    final fighting = s.slots.any(
+      (x) => x.isActive && zones.any((z) => z.id == x.targetId),
+    );
+    return GestureDetector(
+      onTap: open ? () => setState(() => _realm = r.id) : null,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Stack(
+            clipBehavior: Clip.none,
             children: [
-              Row(
-                children: [
-                  Text(
-                    r.isMaritime ? 'SEA' : 'LAND',
-                    style: t.labelSmall?.copyWith(
-                      color: open ? p.brassText : p.paperEdge,
-                      letterSpacing: 1.4,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text('Lv ${r.minLevel}+', style: t.labelMedium),
-                ],
-              ),
-              // The realm's leading faction captain, greyed until the realm opens.
-              Expanded(
-                child: Center(
-                  child: Opacity(
-                    opacity: open ? 1 : (known ? .55 : .3),
-                    child: ColorFiltered(
-                      colorFilter: open
-                          ? const ColorFilter.mode(
-                              Colors.transparent,
-                              BlendMode.dst,
-                            )
-                          : const ColorFilter.matrix(_greyscale),
-                      child: BakedIcon(
-                        'captain_${r.factions.first.name}',
-                        size: 76,
-                        label: r.name,
+              Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    if (open)
+                      BoxShadow(
+                        color: (fighting ? const Color(0xFFB23A2A) : kGold)
+                            .withValues(alpha: .55),
+                        blurRadius: 16,
                       ),
+                  ],
+                ),
+                child: Opacity(
+                  opacity: open ? 1 : (known ? .6 : .35),
+                  child: ColorFiltered(
+                    colorFilter: open
+                        ? const ColorFilter.mode(
+                            Colors.transparent,
+                            BlendMode.dst,
+                          )
+                        : const ColorFilter.matrix(_greyscale),
+                    child: IconWell(
+                      'captain_${r.factions.first.name}',
+                      size: 64,
+                      label: r.name,
                     ),
                   ),
                 ),
               ),
-              Text(known ? r.name : 'Uncharted', style: t.titleMedium),
-              Text(
-                open
-                    ? '${r.settlements.length} places · ${r.factions.map((f) => f.label).join(', ')}'
-                    : known
-                    ? 'Take the previous realm\'s stronghold'
-                    : 'Beyond the edge of your charts',
-                style: t.bodySmall,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
+              if (taken)
+                Positioned(right: -6, top: -6, child: Glyph('check', size: 24)),
+              if (!open)
+                Positioned(right: -6, top: -6, child: Glyph('lock', size: 22)),
+              if (fighting)
+                Positioned(left: -6, top: -6, child: Glyph('flag', size: 24)),
             ],
           ),
-        );
-      },
+          const SizedBox(height: 2),
+          Text(
+            known ? r.name : 'Uncharted',
+            maxLines: 2,
+            textAlign: TextAlign.center,
+            style: skinTitle(context, size: 14.5, color: kInk),
+          ),
+          Text(
+            open
+                ? '${r.isMaritime ? 'Sea' : 'Land'} · Lv ${r.minLevel}+ · $cleared/${zones.length}'
+                : known
+                ? 'Take the previous stronghold'
+                : 'Beyond your charts',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: skinBody(
+              context,
+              size: 11.5,
+              weight: FontWeight.w700,
+              color: kInkSoft,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -203,6 +268,49 @@ class _RealmView extends ConsumerWidget {
   }
 }
 
+/// Inked route between realm stops: solid where travelled, dotted ahead,
+/// blue-washed across the sea.
+class _RoutePainter extends CustomPainter {
+  _RoutePainter(this.points, this.open, this.sea);
+  final List<Offset> points;
+  final List<bool> open;
+  final List<bool> sea;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (var i = 0; i + 1 < points.length; i++) {
+      final a = points[i];
+      final b = points[i + 1];
+      final mid = Offset((a.dx + b.dx) / 2, (a.dy + b.dy) / 2);
+      final ctrl = Offset(mid.dx + (i.isEven ? -1 : 1) * 30, mid.dy);
+      final path = Path()
+        ..moveTo(a.dx, a.dy)
+        ..quadraticBezierTo(ctrl.dx, ctrl.dy, b.dx, b.dy);
+      final travelled = open[i + 1];
+      final paint = Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = travelled ? 3.2 : 2.2
+        ..color =
+            (sea[i + 1] ? const Color(0xFF2E5E86) : const Color(0xFF7A4A1E))
+                .withValues(alpha: travelled ? .85 : .45);
+      if (travelled) {
+        canvas.drawPath(path, paint);
+      } else {
+        for (final m in path.computeMetrics()) {
+          for (var d = 0.0; d < m.length; d += 11) {
+            canvas.drawPath(m.extractPath(d, math.min(d + 5, m.length)), paint);
+          }
+        }
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RoutePainter old) =>
+      old.points != points || old.open.toString() != open.toString();
+}
+
 class _ZoneTile extends ConsumerWidget {
   const _ZoneTile({required this.zone, required this.state});
   final ZoneDef zone;
@@ -214,20 +322,20 @@ class _ZoneTile extends ConsumerWidget {
     final blocker = zoneBlocker(state, zone, content);
     final cleared = state.counter('clear.${zone.id}');
     final running = state.slots.any((x) => x.isActive && x.targetId == zone.id);
-    final t = Theme.of(context).textTheme;
     final detail = switch (zone.type) {
       ZoneType.gauntlet || ZoneType.defense => '${zone.waves} waves',
       ZoneType.siege || ZoneType.stronghold => '${zone.phases} phases',
       ZoneType.patrol => '${zone.enemyIds.length} foes on the road',
     };
+    final f = blocker == null ? cachedForecast(ref, zone) : null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
-      child: LedgerCard(
-        highlight: running,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      child: SkinPanel(
+        glow: running,
+        padding: const EdgeInsets.fromLTRB(14, 10, 10, 10),
         child: Row(
           children: [
-            BakedIcon(
+            IconWell(
               content
                   .enemy(
                     zone.bossIds.isNotEmpty
@@ -235,7 +343,7 @@ class _ZoneTile extends ConsumerWidget {
                         : zone.enemyIds.first,
                   )
                   .iconKey,
-              size: 40,
+              size: 48,
               label: zone.name,
             ),
             const SizedBox(width: 10),
@@ -243,33 +351,55 @@ class _ZoneTile extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(zone.name, style: t.titleSmall),
+                  Text(
+                    zone.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: skinTitle(context, size: 16.5),
+                  ),
                   Text(
                     blocker ??
                         'Lv ${zone.level} · $detail${cleared > 0 ? ' · cleared ×$cleared' : ''}',
-                    style: t.bodySmall,
+                    style: skinBody(context, size: 13, color: kInkSoft),
                   ),
+                  if (f != null)
+                    Text(
+                      forecastLabel(f),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: skinBody(
+                        context,
+                        size: 12.5,
+                        weight: FontWeight.w800,
+                        color: forecastColor(context, f),
+                      ),
+                    ),
                 ],
               ),
             ),
+            if (f != null)
+              IconButton(
+                tooltip: 'Battle report',
+                visualDensity: VisualDensity.compact,
+                icon: Glyph('search', size: 26),
+                onPressed: () => showBattleReport(context, ref, zone),
+              ),
             if (blocker == null && !running)
-              FilledButton(
-                style: FilledButton.styleFrom(minimumSize: const Size(60, 36)),
+              SkinButton(
+                label: 'March',
+                height: 40,
                 onPressed: () {
                   final ctl = ref.read(gameProvider.notifier);
                   final slot = ctl.firstFreeSlot();
                   final err = slot == null
-                      ? 'Every slot is busy.'
+                      ? 'Every workshop is busy.'
                       : ctl.start(slot, ActivityKind.combat, zone.id);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        err ?? 'The force marches on ${zone.name}.',
-                      ),
-                    ),
+                  showSkinToast(
+                    context,
+                    err ?? 'The force marches on ${zone.name}',
+                    icon: err == null ? 'command_standard_3' : null,
                   );
                 },
-                child: const Text('March'),
               ),
             if (running) Glyph('flag', size: 30),
           ],

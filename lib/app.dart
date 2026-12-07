@@ -47,6 +47,9 @@ class _SilkAndSteelAppState extends ConsumerState<SilkAndSteelApp> {
           ref
               .read(settingsProvider.notifier)
               .update((s) => s.copyWith(onboarded: true));
+          if (ref.read(settingsProvider).notifications) {
+            ref.read(notificationsProvider).requestPermission();
+          }
           _next();
         },
       ),

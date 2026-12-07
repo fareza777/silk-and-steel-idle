@@ -67,6 +67,8 @@ AdvanceResult advance(
   var t = s.lastSimMs;
 
   while (t < untilMs) {
+    // Queued work starts on the global grid, so any split resolves alike.
+    if (t % kChunkMs == 0) state = promoteQueues(state, c);
     final next = math.min(untilMs, (t ~/ kChunkMs + 1) * kChunkMs);
     final dt = next - t;
     final bonuses = BonusTable.compute(state, c, extra: extraBonuses);
@@ -180,6 +182,82 @@ PlayerState _apply(PlayerState s, SlotOutcome out, GameContent c) {
   return next;
 }
 
+/// Start the next queued task in every slot that finished or stopped.
+PlayerState promoteQueues(PlayerState s, GameContent c) {
+  var state = s;
+  for (final slot in s.slots) {
+    if (!slot.awaitingNext) continue;
+    var queue = slot.queue;
+    String? why;
+    while (queue.isNotEmpty) {
+      final task = queue.first;
+      queue = List.unmodifiable(queue.skip(1));
+      try {
+        final started = startActivity(
+          state,
+          slot.index,
+          task.kind,
+          task.targetId,
+          c,
+          count: task.count,
+        );
+        state = started.withSlot(
+          started.slots[slot.index].copyWith(queue: queue),
+        );
+        why = null;
+        break;
+      } on ArgumentError catch (e) {
+        why = '${e.message}';
+      }
+    }
+    if (why != null) {
+      state = state.withSlot(
+        slot.copyWith(queue: const [], stopReason: why, remaining: 0),
+      );
+    }
+  }
+  return state;
+}
+
+/// Add [task] to the end of a slot's queue; an idle slot starts it at once.
+/// Throws [ArgumentError] like [startActivity].
+PlayerState enqueueTask(
+  PlayerState s,
+  int slotIndex,
+  QueuedTask task,
+  GameContent c,
+) {
+  if (slotIndex < 0 || slotIndex >= s.unlockedSlots) {
+    throw ArgumentError('Slot ${slotIndex + 1} is not unlocked yet.');
+  }
+  final slot = s.slots[slotIndex];
+  if (slot.kind == ActivityKind.idle) {
+    return startActivity(
+      s,
+      slotIndex,
+      task.kind,
+      task.targetId,
+      c,
+      count: task.count,
+    );
+  }
+  if (slot.queue.length >= kMaxQueue) {
+    throw ArgumentError(
+      'Slot ${slotIndex + 1} already has $kMaxQueue tasks queued.',
+    );
+  }
+  return s.withSlot(
+    slot.copyWith(queue: List.unmodifiable([...slot.queue, task])),
+  );
+}
+
+/// Drop queued task [i] of a slot.
+PlayerState dequeueTask(PlayerState s, int slotIndex, int i) {
+  final slot = s.slots[slotIndex];
+  final q = [...slot.queue]..removeAt(i);
+  return s.withSlot(slot.copyWith(queue: List.unmodifiable(q)));
+}
+
 /// Put a slot to work. Throws [ArgumentError] with a player-readable message
 /// when the slot is locked or the target cannot be done yet.
 PlayerState startActivity(
@@ -187,10 +265,14 @@ PlayerState startActivity(
   int slotIndex,
   ActivityKind kind,
   String targetId,
-  GameContent c,
-) {
+  GameContent c, {
+  int? count,
+}) {
   if (slotIndex < 0 || slotIndex >= s.unlockedSlots) {
     throw ArgumentError('Slot ${slotIndex + 1} is not unlocked yet.');
+  }
+  if (count != null && count <= 0) {
+    throw ArgumentError('A batch needs at least one repetition.');
   }
   final (skillId, level, realmId) = switch (kind) {
     ActivityKind.gather => () {
@@ -233,8 +315,14 @@ PlayerState startActivity(
   if (realmId != null && !hasRealmAccess(s, realmId)) {
     throw ArgumentError('Only found in a realm you have not reached yet.');
   }
+  final batch = kind == ActivityKind.gather || kind == ActivityKind.craft;
   return s.withSlot(
-    SlotState(index: slotIndex, kind: kind, targetId: targetId),
+    SlotState(
+      index: slotIndex,
+      kind: kind,
+      targetId: targetId,
+      remaining: batch ? count : null,
+    ),
   );
 }
 

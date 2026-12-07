@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/audio/audio_service.dart';
 import '../core/calendar/game_calendar.dart';
+import '../core/math/xp_curve.dart';
 import '../core/save/autosave.dart';
 import '../core/save/save_repository.dart';
 import '../data/content/game_content.dart';
@@ -13,6 +14,10 @@ import '../engine/combat/force_ops.dart' as force_ops;
 import '../engine/combat/force_state.dart';
 import '../engine/meta/economy.dart';
 import '../engine/meta/guild.dart';
+import '../engine/meta/legacy.dart';
+import '../engine/meta/quests.dart';
+import '../engine/combat/zone_runner.dart';
+import '../engine/reminders.dart';
 import '../engine/meta/progression.dart';
 import '../engine/offline.dart';
 import '../engine/simulation_engine.dart';
@@ -21,10 +26,13 @@ import 'app_services.dart';
 
 /// Something worth a toast or a card: an achievement, a discovery, a slot.
 class GameEvent {
-  const GameEvent(this.title, this.body, {this.major = false});
+  const GameEvent(this.title, this.body, {this.major = false, this.icon});
   final String title;
   final String body;
   final bool major;
+
+  /// Baked icon key shown with the toast.
+  final String? icon;
 }
 
 /// Everything the UI needs about the running game.
@@ -202,8 +210,19 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
         lifecycle == AppLifecycleState.inactive) {
       unawaited(_saver.flush());
       unawaited(ref.read(audioProvider).onLifecycle(foreground: false));
+      if (lifecycle == AppLifecycleState.paused &&
+          ref.read(settingsProvider).notifications) {
+        unawaited(
+          ref
+              .read(notificationsProvider)
+              .schedule(
+                planReminders(state.state, _content, _now(), bonuses: bonuses),
+              ),
+        );
+      }
     } else if (lifecycle == AppLifecycleState.resumed) {
       unawaited(ref.read(audioProvider).onLifecycle(foreground: true));
+      unawaited(ref.read(notificationsProvider).cancelAll());
       final r = catchUp(state.state, _now(), _content, extraBonuses: bonuses);
       final report =
           r.report.elapsedMs >= _reportThresholdMs &&
@@ -231,7 +250,23 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
 
   void tick() {
     final r = advance(state.state, _now(), _content, extraBonuses: bonuses);
-    if (!identical(r.state, state.state)) _commit(r.state);
+    if (identical(r.state, state.state)) return;
+    _commit(r.state);
+    if (r.report.levelsGained.isNotEmpty) {
+      final ups = [
+        for (final id in r.report.levelsGained.keys)
+          if (!kPassiveXp.containsKey(id))
+            GameEvent(
+              'Level up · ${_content.skill(id).name}',
+              'Reached level ${levelForXp(r.state.xpOf(id))}.',
+              icon: 'skill_${id.substring(6)}',
+            ),
+      ];
+      if (ups.isNotEmpty) {
+        ref.read(audioProvider).buzz(strong: true);
+        state = state.copyWith(events: [...state.events, ...ups]);
+      }
+    }
   }
 
   void dismissOfflineReport() => state = state.copyWith(clearOffline: true);
@@ -244,16 +279,69 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
   }
 
   /// Returns null on success, or a message to show the player.
-  String? start(int slot, ActivityKind kind, String targetId) {
+  String? start(int slot, ActivityKind kind, String targetId, {int? count}) {
     try {
       tick();
-      _commit(startActivity(state.state, slot, kind, targetId, _content));
+      _commit(
+        startActivity(
+          state.state,
+          slot,
+          kind,
+          targetId,
+          _content,
+          count: count,
+        ),
+      );
       _sfx(_sfxFor(kind, targetId));
       return null;
     } on ArgumentError catch (e) {
       return '${e.message}';
     }
   }
+
+  /// Queue work after a slot's current task (or start it on an idle slot).
+  String? enqueue(int slot, ActivityKind kind, String targetId, {int? count}) {
+    try {
+      tick();
+      _commit(
+        enqueueTask(
+          state.state,
+          slot,
+          QueuedTask(kind, targetId, count: count),
+          _content,
+        ),
+      );
+      _sfx(Sfx.parchment);
+      return null;
+    } on ArgumentError catch (e) {
+      return '${e.message}';
+    }
+  }
+
+  void dequeue(int slot, int i) => _commit(dequeueTask(state.state, slot, i));
+
+  // ── Guild charter & legacy ────────────────────────────────────────────
+  bool claimGuildQuest() {
+    final next = claimQuest(state.state, _content);
+    if (next == null) return false;
+    _commit(next, force: true);
+    _sfx(Sfx.coins);
+    ref.read(audioProvider).buzz();
+    return true;
+  }
+
+  bool retire() {
+    tick();
+    final next = retireToHeir(state.state, _content, _now());
+    if (next == null) return false;
+    _invalidateBonuses();
+    _commit(next, force: true);
+    unawaited(_saver.flush());
+    _sfx(Sfx.parchment);
+    return true;
+  }
+
+  BattleForecast forecast(ZoneDef z) => forecastZone(state.state, z, _content);
 
   void stop(int slot) {
     tick();
@@ -270,6 +358,36 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
 
   int priceOf(String itemId) =>
       spotPrice(itemId, state.state, _content, shifts);
+
+  /// Spot price from four weeks back to three weeks ahead (index 4 = now).
+  /// Weekly shifts follow the calendar, so the coming weeks are known.
+  List<int> priceTrend(String itemId) {
+    final now = DateTime.fromMillisecondsSinceEpoch(_now());
+    return [
+      for (var w = -4; w <= 3; w++)
+        spotPrice(
+          itemId,
+          state.state,
+          _content,
+          activeShifts(stampFor(now.add(Duration(days: 7 * w))), _content),
+        ),
+    ];
+  }
+
+  /// Sell everything listed. Returns silver earned.
+  int sellAll(Iterable<String> itemIds) {
+    var next = state.state;
+    var total = 0;
+    for (final id in itemIds) {
+      final (s, earned) = sellItems(next, id, next.qty(id), _content, shifts);
+      next = s;
+      total += earned;
+    }
+    if (total == 0) return 0;
+    _commit(next, force: true);
+    _sfx(Sfx.coins);
+    return total;
+  }
 
   /// Sell at this week's spot price. Returns silver earned.
   int sell(String itemId, int qty) {
@@ -352,6 +470,16 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     if (next == null) return false;
     _commit(next, force: true);
     return true;
+  }
+
+  void savePreset(int i, String name) =>
+      _commit(force_ops.savePreset(state.state, i, name), force: true);
+
+  /// Returns how many saved pieces were missing from the bank.
+  int loadPreset(int i) {
+    final (next, missing) = force_ops.loadPreset(state.state, i, _content);
+    _commit(next, force: true);
+    return missing;
   }
 
   void setOrder(int i, BattleOrder o) =>

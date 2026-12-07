@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/audio/audio_service.dart';
 import '../core/monetization/ads_service.dart';
 import '../core/monetization/iap_service.dart';
+import '../core/notify/notification_service.dart';
 import '../core/settings/settings.dart';
 import '../core/theme/palettes.dart';
 import '../data/db/app_database.dart';
@@ -19,6 +20,9 @@ final initialSettingsProvider = Provider<AppSettings>(
 );
 final adsProvider = Provider<AdsService>((ref) => AdsService());
 final audioProvider = Provider<AudioService>((ref) => AudioService());
+final notificationsProvider = Provider<NotificationService>(
+  (ref) => NotificationService(),
+);
 
 class SettingsController extends Notifier<AppSettings> {
   @override

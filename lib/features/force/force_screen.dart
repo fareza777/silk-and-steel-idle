@@ -10,6 +10,7 @@ import '../../engine/combat/force_state.dart';
 import '../../engine/meta/progression.dart';
 import '../common/cabinet_ui.dart';
 import '../skin/stages.dart';
+import '../skin/overlays.dart';
 import '../skin/skin.dart';
 import '../shell/top_beam.dart';
 
@@ -22,6 +23,12 @@ class ForceScreen extends ConsumerWidget {
     final content = ref.watch(contentProvider);
     final t = Theme.of(context).textTheme;
     final cap = forceCap(s);
+    final upgradable = [
+      for (var i = 0; i < s.force.units.length && i < cap; i++)
+        if (autoEquip(s, i, content).force.units[i].gear.toString() !=
+            s.force.units[i].gear.toString())
+          i,
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 24),
       children: [
@@ -39,6 +46,49 @@ class ForceScreen extends ConsumerWidget {
           '${s.force.units.length} of $cap units · Grand Command ${levelForXp(s.xpOf('skill.grand_command'))}',
           style: t.titleSmall,
         ),
+        if (upgradable.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: SkinPanel(
+              glow: true,
+              padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
+              child: Row(
+                children: [
+                  const IconWell('fittings_4', size: 48),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      upgradable.length == 1
+                          ? 'The bank holds better gear for your ${s.force.units[upgradable.first].role.label}.'
+                          : 'The bank holds better gear for ${upgradable.length} units.',
+                      style: skinBody(
+                        context,
+                        size: 13.5,
+                        weight: FontWeight.w700,
+                        color: kInk,
+                      ),
+                    ),
+                  ),
+                  SkinButton(
+                    label: 'Equip',
+                    style: SkinButtonStyle.verdigris,
+                    height: 40,
+                    onPressed: () {
+                      final ctl = ref.read(gameProvider.notifier);
+                      for (final i in upgradable) {
+                        ctl.autoEquipUnit(i);
+                      }
+                      showSkinToast(
+                        context,
+                        'Best gear issued',
+                        icon: 'fittings_4',
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
         const BrassRule(label: 'Formation'),
         for (var i = 0; i < s.force.units.length; i++)
           Padding(
@@ -100,6 +150,18 @@ class ForceScreen extends ConsumerWidget {
                 ? () => _recruit(context, ref)
                 : null,
           ),
+        const BrassRule(label: 'Saved formations'),
+        Row(
+          children: [
+            for (var i = 0; i < kPresetSlots; i++)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: _PresetCard(index: i),
+                ),
+              ),
+          ],
+        ),
         const BrassRule(label: 'Battle orders'),
         if (!ordersEditable(s))
           Narrative(
@@ -307,5 +369,76 @@ class _UnitGearPage extends ConsumerWidget {
     if (err != null && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
     }
+  }
+}
+
+/// One saved formation: tap to load, long-press or the + to save over it.
+class _PresetCard extends ConsumerWidget {
+  const _PresetCard({required this.index});
+  final int index;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = ref.watch(
+      gameProvider.select((g) => g.state.force.presets[index]),
+    );
+    final ctl = ref.read(gameProvider.notifier);
+    Future<void> save() async {
+      final names = ['Road patrol', 'Siege train', 'Sea escort'];
+      final ok = await confirmSkin(
+        context,
+        title: p == null ? 'Save formation?' : 'Overwrite "${p.name}"?',
+        body:
+            'Saves every unit\'s role and gear and the battle orders as "${p?.name ?? names[index]}".',
+        confirm: 'Save',
+      );
+      if (!ok) return;
+      ctl.savePreset(index, p?.name ?? names[index]);
+      if (context.mounted) showSkinToast(context, 'Formation saved');
+    }
+
+    return SkinNote(
+      onTap: p == null
+          ? save
+          : () {
+              final missing = ctl.loadPreset(index);
+              showSkinToast(
+                context,
+                'Formation "${p.name}" loaded',
+                body: missing == 0
+                    ? null
+                    : '$missing saved pieces are no longer in the bank.',
+              );
+            },
+      padding: const EdgeInsets.fromLTRB(8, 8, 8, 6),
+      child: Column(
+        children: [
+          Text(
+            p?.name ?? 'Empty',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: skinBody(
+              context,
+              size: 13,
+              weight: FontWeight.w800,
+              color: kInk,
+            ),
+          ),
+          Text(
+            p == null ? 'Tap to save' : '${p.roles.length} units · tap to load',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: skinBody(context, size: 11),
+          ),
+          if (p != null)
+            IconButton(
+              tooltip: 'Save over',
+              visualDensity: VisualDensity.compact,
+              icon: Glyph('refresh', size: 22),
+              onPressed: save,
+            ),
+        ],
+      ),
+    );
   }
 }

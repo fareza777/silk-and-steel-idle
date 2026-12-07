@@ -6,6 +6,7 @@ import '../../data/content/game_content.dart';
 import '../../data/content/models/defs.dart';
 import '../state/player_state.dart';
 import 'economy.dart';
+import 'legacy.dart';
 import 'progression.dart';
 
 /// Research points: one per 10 Guild Archives XP ever earned, minus spent.
@@ -84,5 +85,6 @@ Map<String, double> metaBonuses(
     }
   }
   shiftBonuses(activeShifts(stamp, c)).forEach(add);
+  legacyBonuses(s).forEach(add);
   return out;
 }
