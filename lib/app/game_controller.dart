@@ -415,6 +415,22 @@ class GameController extends Notifier<GameSession> with WidgetsBindingObserver {
     return r.$2;
   }
 
+  bool get ledgerDoublable =>
+      canDoubleLedger(state.state, DateTime.fromMillisecondsSinceEpoch(_now()));
+
+  /// After a rewarded ad: today's ledger silver again. Returns silver added.
+  int doubleDailyLedger() {
+    final r = doubleLedger(
+      state.state,
+      DateTime.fromMillisecondsSinceEpoch(_now()),
+      _content,
+    );
+    if (r == null) return 0;
+    _commit(r.$1, force: true);
+    _sfx(Sfx.coins);
+    return r.$2;
+  }
+
   bool get ledgerClaimable =>
       canClaimLedger(state.state, DateTime.fromMillisecondsSinceEpoch(_now()));
 

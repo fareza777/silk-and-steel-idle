@@ -125,4 +125,27 @@ void main() {
     expect(wonderStage(built, w.id), 1);
     expect(built.bank, isEmpty);
   });
+
+  test(
+    'the rewarded ledger double pays the day silver once, after signing',
+    () {
+      final day = DateTime.utc(2026, 12, 7, 9);
+      final fresh = PlayerState.fresh(0);
+      expect(doubleLedger(fresh, day, c), isNull);
+      final (signed, r) = claimLedger(fresh, day, c)!;
+      final (doubled, added) = doubleLedger(signed, day, c)!;
+      expect(added, r.silver);
+      expect(doubled.silver, signed.silver + r.silver);
+      expect(doubleLedger(doubled, day, c), isNull);
+      final (next, _) = claimLedger(
+        doubled,
+        day.add(const Duration(days: 1)),
+        c,
+      )!;
+      expect(
+        doubleLedger(next, day.add(const Duration(days: 1)), c),
+        isNotNull,
+      );
+    },
+  );
 }

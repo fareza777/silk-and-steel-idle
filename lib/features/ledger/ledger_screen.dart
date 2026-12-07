@@ -3,7 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/game_controller.dart';
 import '../../engine/meta/economy.dart';
+import '../../app/app_services.dart';
 import '../common/cabinet_ui.dart';
+import '../skin/overlays.dart';
+import '../skin/skin.dart';
 
 /// Daily Caravan Ledger (fixed, escalating, no chance), weekly market
 /// shifts and delivery contracts.
@@ -68,12 +71,11 @@ class LedgerScreen extends ConsumerWidget {
                       : r.offlineTokens > 0
                       ? ' and +2 h of offline work'
                       : '';
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        'Day ${r.day}: ${formatQty(r.silver)} silver$extra.',
-                      ),
-                    ),
+                  showSkinToast(
+                    context,
+                    'Day ${r.day} signed',
+                    body: '${formatQty(r.silver)} silver$extra.',
+                    icon: 'ledger_4',
                   );
                 }
               : null,
@@ -83,6 +85,27 @@ class LedgerScreen extends ConsumerWidget {
                 : 'Come back tomorrow — streak $streak',
           ),
         ),
+        if (ctl.ledgerDoublable && ref.read(adsProvider).rewardedReady) ...[
+          const SizedBox(height: 6),
+          SkinButton(
+            label: "Optional ad: double today's silver",
+            style: SkinButtonStyle.verdigris,
+            expand: true,
+            onPressed: () async {
+              final ok = await ref.read(adsProvider).showRewarded();
+              if (!ok || !context.mounted) return;
+              final added = ref.read(gameProvider.notifier).doubleDailyLedger();
+              if (added > 0) {
+                showSkinToast(
+                  context,
+                  'Ledger doubled',
+                  body: '+${formatQty(added)} silver',
+                  icon: 'ledger_4',
+                );
+              }
+            },
+          ),
+        ],
         const BrassRule(label: 'This week on the road'),
         for (final sh in ctl.shifts)
           Padding(

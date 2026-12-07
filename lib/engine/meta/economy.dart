@@ -223,6 +223,27 @@ bool canClaimLedger(PlayerState s, DateTime now) =>
   return (next, r);
 }
 
+bool canDoubleLedger(PlayerState s, DateTime now) {
+  final today = epochDay(now);
+  return s.counter('ledger.lastDay') == today &&
+      s.counter('ledger.doubledDay') != today;
+}
+
+/// Opt-in rewarded bonus: today's ledger silver once more, once a day.
+/// Null when today's page is not signed yet or was already doubled.
+(PlayerState, int)? doubleLedger(PlayerState s, DateTime now, GameContent c) {
+  if (!canDoubleLedger(s, now)) return null;
+  final silver = ledgerRewardFor(s.counter('ledger.streak'), s, c).silver;
+  return (
+    s
+        .addCounters({
+          'ledger.doubledDay': epochDay(now) - s.counter('ledger.doubledDay'),
+        })
+        .copyWith(silver: s.silver + silver),
+    silver,
+  );
+}
+
 // ── Contracts ──────────────────────────────────────────────────────────────
 class Contract {
   const Contract({
