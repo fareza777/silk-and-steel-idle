@@ -21,7 +21,12 @@ class WondersScreen extends ConsumerWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const BakedIcon('mosaic_panel_4', size: 96),
+            const WonderMaquette(
+              wonderKey: 'caravanserai_network',
+              stage: 1,
+              stages: 25,
+              height: 170,
+            ),
             const SizedBox(height: 12),
             Text('Grand Wonders', style: t.headlineSmall),
             const BrassRule(),
@@ -46,7 +51,11 @@ class WondersScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(w.name, style: t.titleMedium),
-              WonderMaquette(stage: stage, stages: w.stages.length, seed: i),
+              WonderMaquette(
+                wonderKey: w.id.substring(7),
+                stage: stage,
+                stages: w.stages.length,
+              ),
               Narrative(w.description, style: t.bodySmall),
               const SizedBox(height: 6),
               Row(

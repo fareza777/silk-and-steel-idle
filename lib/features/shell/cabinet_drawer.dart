@@ -177,6 +177,10 @@ class CabinetDrawer extends ConsumerWidget {
                                   ListTile(
                                     dense: true,
                                     visualDensity: VisualDensity.compact,
+                                    // ExpansionTile tints its children with
+                                    // the scheme colour; keep them readable.
+                                    textColor: kParchment,
+                                    selectedColor: kGold,
                                     leading: BakedIcon(
                                       'skill_${s.id.substring(6)}',
                                       size: 30,

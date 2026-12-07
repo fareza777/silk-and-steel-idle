@@ -268,7 +268,7 @@ class _PriceTrend extends StatelessWidget {
                     Text(
                       formatQty(prices[i]),
                       style: TextStyle(
-                        fontSize: 10.5,
+                        fontSize: 12,
                         fontWeight: FontWeight.w800,
                         color: i == 4 ? palette(context).brassText : null,
                       ),
@@ -288,7 +288,7 @@ class _PriceTrend extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 2),
-                    Text(labels[i], style: const TextStyle(fontSize: 10)),
+                    Text(labels[i], style: const TextStyle(fontSize: 11.5)),
                   ],
                 ),
               ),

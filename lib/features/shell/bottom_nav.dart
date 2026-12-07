@@ -71,7 +71,7 @@ class BottomNav extends ConsumerWidget {
                       label,
                       style: TextStyle(
                         color: current == kind ? kGold : kParchment,
-                        fontSize: 12,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: .4,
                       ),

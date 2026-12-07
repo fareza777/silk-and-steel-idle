@@ -223,7 +223,7 @@ class SkinNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final w = Container(
-      decoration: BoxDecoration(image: Kit.slice('panel_note', scale: 2.4)),
+      decoration: BoxDecoration(image: Kit.slice('panel_note', scale: 2.5)),
       padding: padding,
       child: DefaultTextStyle.merge(
         style: const TextStyle(color: kInk),
@@ -476,7 +476,7 @@ class IconWell extends StatelessWidget {
                 badge!,
                 style: const TextStyle(
                   color: kParchment,
-                  fontSize: 11,
+                  fontSize: 12.5,
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -494,10 +494,14 @@ class ProgressTube extends StatelessWidget {
     required this.value,
     this.height = 18,
     this.color,
+    this.animate = true,
   });
   final double value;
   final double height;
   final Color? color;
+
+  /// Ease between values. Off for bars that are already driven every frame.
+  final bool animate;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -516,7 +520,7 @@ class ProgressTube extends StatelessWidget {
             ),
             TweenAnimationBuilder<double>(
               tween: Tween(end: value.clamp(0.0, 1.0)),
-              duration: const Duration(milliseconds: 380),
+              duration: animate ? const Duration(milliseconds: 380) : Duration.zero,
               builder: (_, v, _) => Positioned(
                 left: height * .25,
                 top: height * .2,
@@ -555,6 +559,94 @@ class ProgressTube extends StatelessWidget {
       },
     ),
   );
+}
+
+/// A work-cycle bar that runs smoothly between engine ticks: it fills to
+/// 100% exactly when a repetition completes and then starts the next one,
+/// instead of jumping back while still part-way.
+class LiveProgress extends StatefulWidget {
+  const LiveProgress({
+    super.key,
+    required this.progressMs,
+    required this.durationMs,
+    required this.simulatedAtMs,
+    this.running = true,
+    this.height = 16,
+  });
+
+  /// Time already spent on the current repetition at [simulatedAtMs].
+  final int progressMs;
+  final int durationMs;
+
+  /// The game's `lastSimMs` the progress belongs to.
+  final int simulatedAtMs;
+  final bool running;
+  final double height;
+
+  @override
+  State<LiveProgress> createState() => _LiveProgressState();
+}
+
+class _LiveProgressState extends State<LiveProgress>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(seconds: 1),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.running) _c.repeat();
+  }
+
+  @override
+  void didUpdateWidget(LiveProgress old) {
+    super.didUpdateWidget(old);
+    if (widget.running && !_c.isAnimating) {
+      _c.repeat();
+    } else if (!widget.running && _c.isAnimating) {
+      _c.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _c,
+    builder: (_, _) => ProgressTube(
+      value: cycleFraction(
+        widget.progressMs,
+        widget.durationMs,
+        widget.simulatedAtMs,
+        DateTime.now().millisecondsSinceEpoch,
+        running: widget.running,
+      ),
+      height: widget.height,
+      animate: false,
+    ),
+  );
+}
+
+/// Fill of a work cycle at [nowMs], given [progressMs] at [simulatedAtMs].
+/// Past a full cycle the engine completes it on its next tick, so the bar
+/// carries on into the next cycle rather than resting at full or going back.
+double cycleFraction(
+  int progressMs,
+  int durationMs,
+  int simulatedAtMs,
+  int nowMs, {
+  bool running = true,
+}) {
+  final d = math.max(1, durationMs);
+  if (!running) return (progressMs / d).clamp(0.0, 1.0);
+  final ms = progressMs + math.max(0, nowMs - simulatedAtMs);
+  return (ms % d) / d;
 }
 
 /// Leather tabs (scrolls horizontally when crowded).
@@ -598,7 +690,7 @@ class SkinTabs extends StatelessWidget {
                 style: TextStyle(
                   color: on ? kGold : kParchment,
                   fontWeight: FontWeight.w800,
-                  fontSize: 13.5,
+                  fontSize: 15,
                   letterSpacing: .6,
                 ),
               ),
@@ -651,7 +743,7 @@ class Ornament extends StatelessWidget {
             style: TextStyle(
               fontWeight: FontWeight.w800,
               letterSpacing: 1.8,
-              fontSize: 12,
+              fontSize: 13.5,
               color: isDarkSkin(context) ? kGold : const Color(0xFF7A5418),
             ),
           ),
@@ -666,12 +758,17 @@ class Ornament extends StatelessWidget {
   );
 }
 
+/// Small sizes grow the most: 11 -> 13.5, 13.5 -> 15, 18 -> 18.6.
+double readable(double size) => size < 13.5
+    ? 13.5 + (size - 11) * 0.4
+    : size * (1 + 0.11 * (20 - size).clamp(0, 6.5) / 6.5);
+
 /// Title styles on the skin.
 TextStyle skinTitle(BuildContext c, {double size = 22, Color? color}) =>
     TextStyle(
       fontFamily: kDisplayFont,
       fontWeight: FontWeight.w700,
-      fontSize: size,
+      fontSize: size * 1.06,
       color: color ?? (isDarkSkin(c) ? kParchment : kInk),
       height: 1.05,
     );
@@ -684,7 +781,7 @@ TextStyle skinBody(
 }) => TextStyle(
   fontFamily: kBodyFont,
   fontWeight: weight,
-  fontSize: size,
+  fontSize: readable(size),
   color: color ?? (isDarkSkin(c) ? const Color(0xFFD9C9A8) : kInkSoft),
   height: 1.25,
 );

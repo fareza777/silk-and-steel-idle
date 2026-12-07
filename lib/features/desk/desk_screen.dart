@@ -116,7 +116,12 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
       scene: scene,
       title: info.name,
       subtitle: '${c.skill(info.skillId).name} · ${sceneTitle(scene)}',
-      progress: _progress(slot, s, c, info),
+      progressBar: LiveProgress(
+        progressMs: slot.progressMs,
+        durationMs: _cycleMs(slot, s, c, info),
+        simulatedAtMs: s.lastSimMs,
+        running: slot.isActive,
+      ),
       gainIcon: info.iconKey,
       gainText: switch (slot.kind) {
         ActivityKind.gather => '+${c.action(slot.targetId!).outputs.first.qty}',
@@ -128,23 +133,22 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
     );
   }
 
-  double _progress(
-    SlotState slot,
-    PlayerState s,
-    GameContent c,
-    SlotInfo info,
-  ) {
+  /// Length of one repetition, with every bonus the engine applies.
+  int _cycleMs(SlotState slot, PlayerState s, GameContent c, SlotInfo info) {
     if (slot.kind == ActivityKind.caravan || slot.kind == ActivityKind.convoy) {
       final r = TradeRoute.decode(slot.targetId!);
-      return r == null ? 0 : slot.progressMs / tripMs(r, slot.kind, s, c);
+      return r == null ? 1 : tripMs(r, slot.kind, s, c);
     }
-    final b = BonusTable.compute(s, c);
+    final b = BonusTable.compute(
+      s,
+      c,
+      extra: ref.read(gameProvider.notifier).bonuses,
+    );
     final mastery = levelForXp(
       s.masteryXp[slot.targetId] ?? 0,
       maxLevel: kMaxMasteryLevel,
     );
-    return slot.progressMs /
-        b.actionDurationMs(info.baseMs, c.skill(info.skillId), mastery);
+    return b.actionDurationMs(info.baseMs, c.skill(info.skillId), mastery);
   }
 
   Widget _card(
@@ -209,12 +213,18 @@ class _DeskScreenState extends ConsumerState<DeskScreen> {
                       ),
                     )
                   else
-                    ProgressTube(
-                      value: slot.kind == ActivityKind.combat
-                          ? (slot.progressMs / 30000).clamp(0.0, 1.0)
-                          : _progress(slot, s, c, info),
-                      height: 14,
-                    ),
+                    slot.kind == ActivityKind.combat
+                        ? ProgressTube(
+                            value: (slot.progressMs / 30000).clamp(0.0, 1.0),
+                            height: 14,
+                          )
+                        : LiveProgress(
+                            progressMs: slot.progressMs,
+                            durationMs: _cycleMs(slot, s, c, info),
+                            simulatedAtMs: s.lastSimMs,
+                            running: slot.isActive,
+                            height: 14,
+                          ),
                 ],
               ),
             ),

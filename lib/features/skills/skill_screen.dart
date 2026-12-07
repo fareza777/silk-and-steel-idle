@@ -238,7 +238,11 @@ class _WorkTile extends ConsumerWidget {
       state.masteryXp[work.id] ?? 0,
       maxLevel: kMaxMasteryLevel,
     );
-    final b = BonusTable.compute(state, content);
+    final b = BonusTable.compute(
+      state,
+      content,
+      extra: ref.read(gameProvider.notifier).bonuses,
+    );
     final dur = b.actionDurationMs(
       work.baseMs,
       content.skill(
@@ -247,9 +251,10 @@ class _WorkTile extends ConsumerWidget {
       ),
       mastery,
     );
-    final running = state.slots
+    final slot = state.slots
         .where((s) => s.isActive && s.targetId == work.id)
-        .isNotEmpty;
+        .firstOrNull;
+    final running = slot != null;
     final blocked = locked || realmLocked;
     return SkinPanel(
       glow: running,
@@ -321,6 +326,15 @@ class _WorkTile extends ConsumerWidget {
                   ),
               ],
             ),
+            if (slot != null) ...[
+              const SizedBox(height: 8),
+              LiveProgress(
+                progressMs: slot.progressMs,
+                durationMs: dur,
+                simulatedAtMs: state.lastSimMs,
+                height: 14,
+              ),
+            ],
             if (work.inputs.isNotEmpty) ...[
               const SizedBox(height: 8),
               Wrap(

@@ -28,6 +28,9 @@ dart run tool/export_art_manifest.dart                       # what to render, f
 blender -b -P art/blender/batch.py -- items --size 320 --samples 48
 blender -b -P art/blender/batch.py -- units --size 320 --samples 48
 blender -b -P art/blender/emblem.py -- 1024
+blender -b -P art/blender/realms.py -- --size 320 --samples 64   # 16 realm dioramas
+blender -b -P art/blender/wonders.py -- --size 384 --samples 40  # 24 wonders x 5 build states
+python art/realms_pack.py                                    # realm + wonder WebPs
 python art/finalize.py                                       # WebP icons, skill medallions, launcher icons
 python art/audio/synth.py                                    # SFX + ambience
 ```

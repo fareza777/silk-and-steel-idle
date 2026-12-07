@@ -83,7 +83,7 @@ class TopBeam extends ConsumerWidget {
                 Text(
                   '${stamp.season.label} · day ${stamp.seasonDayIndex + 1}/7 · $active/${s.unlockedSlots} slots',
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 14,
                     color: kParchment,
                     fontWeight: FontWeight.w600,
                   ),
@@ -113,7 +113,7 @@ class TopBeam extends ConsumerWidget {
               ),
               const Text(
                 'silver',
-                style: TextStyle(color: kParchment, fontSize: 11),
+                style: TextStyle(color: kParchment, fontSize: 12.5),
               ),
             ],
           ),

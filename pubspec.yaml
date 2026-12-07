@@ -77,6 +77,8 @@ flutter:
     - assets/audio/
     - assets/ui/
     - assets/scenes/
+    - assets/realms/
+    - assets/wonders/
   fonts:
     - family: CormorantGaramond
       fonts:

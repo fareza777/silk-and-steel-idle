@@ -59,7 +59,7 @@ class _AtlasScreenState extends ConsumerState<AtlasScreen> {
 
   /// The sixteen realms as stops on one winding route across the parchment.
   Widget _routeMap(BuildContext context, GameContent content, PlayerState s) {
-    const rowH = 132.0;
+    const rowH = 150.0;
     final realms = content.realms;
     return SkinPanel(
       padding: const EdgeInsets.fromLTRB(10, 14, 10, 14),
@@ -95,7 +95,7 @@ class _AtlasScreenState extends ConsumerState<AtlasScreen> {
                 for (var i = 0; i < realms.length; i++)
                   Positioned(
                     left: at(i).dx - 70,
-                    top: at(i).dy - 46,
+                    top: at(i).dy - 56,
                     width: 140,
                     child: _realmNode(
                       context,
@@ -158,11 +158,7 @@ class _AtlasScreenState extends ConsumerState<AtlasScreen> {
                             BlendMode.dst,
                           )
                         : const ColorFilter.matrix(_greyscale),
-                    child: IconWell(
-                      'captain_${r.factions.first.name}',
-                      size: 64,
-                      label: r.name,
-                    ),
+                    child: RealmTile(r.id, size: 84),
                   ),
                 ),
               ),
@@ -250,6 +246,7 @@ class _RealmView extends ConsumerWidget {
           children: [
             IconButton(onPressed: onBack, icon: Glyph('back', size: 30)),
             Expanded(child: Text(r.name, style: t.headlineSmall)),
+            RealmTile(r.id, size: 96),
           ],
         ),
         Narrative(r.description),
@@ -407,4 +404,20 @@ class _ZoneTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// Baked diorama of a realm (art/blender/realms.py).
+class RealmTile extends StatelessWidget {
+  const RealmTile(this.realmId, {super.key, this.size = 84});
+  final String realmId;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Image.asset(
+    'assets/realms/${realmId.substring('realm.'.length)}.webp',
+    width: size,
+    height: size,
+    filterQuality: FilterQuality.medium,
+    errorBuilder: (_, _, _) => SizedBox.square(dimension: size),
+  );
 }

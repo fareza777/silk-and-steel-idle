@@ -20,6 +20,7 @@ class ActivityStage extends StatefulWidget {
     this.tick = 0,
     this.height = 210,
     this.overlay,
+    this.progressBar,
   });
 
   final String scene;
@@ -31,6 +32,9 @@ class ActivityStage extends StatefulWidget {
   final int tick;
   final double height;
   final Widget? overlay;
+
+  /// Replaces the plain [progress] tube, e.g. with a [LiveProgress].
+  final Widget? progressBar;
 
   @override
   State<ActivityStage> createState() => _ActivityStageState();
@@ -198,12 +202,14 @@ class _ActivityStageState extends State<ActivityStage>
                   );
                 },
               ),
-            if (widget.progress != null)
+            if (widget.progressBar != null || widget.progress != null)
               Positioned(
                 left: 10,
                 right: 10,
                 bottom: 8,
-                child: ProgressTube(value: widget.progress!, height: 16),
+                child:
+                    widget.progressBar ??
+                    ProgressTube(value: widget.progress!, height: 16),
               ),
           ],
         ),
