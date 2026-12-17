@@ -30,8 +30,10 @@ android {
 
     defaultConfig {
         applicationId = "com.f7developer.silkandsteel"
-        minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        // Play requires new uploads to target Android 16 (API 36); 24 is the
+        // lowest API the AdMob and Billing SDKs still support.
+        minSdk = 24
+        targetSdk = 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }

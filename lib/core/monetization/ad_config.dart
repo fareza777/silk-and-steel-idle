@@ -6,7 +6,7 @@
 /// android/app/src/main/AndroidManifest.xml.
 library;
 
-const bool kUseTestAds = true;
+const bool kUseTestAds = false;
 
 class AdUnits {
   const AdUnits({
@@ -25,11 +25,12 @@ const AdUnits kTestAdUnits = AdUnits(
   rewarded: 'ca-app-pub-3940256099942544/5224354917',
 );
 
-/// Production units — replace before release.
+/// Production units for AdMob app "Silk & Steel: Caravan Idle RPG"
+/// (app id ca-app-pub-6279186647593327~5445615280).
 const AdUnits kProductionAdUnits = AdUnits(
-  banner: 'ca-app-pub-XXXXXXXXXXXXXXXX/BANNER',
-  interstitial: 'ca-app-pub-XXXXXXXXXXXXXXXX/INTERSTITIAL',
-  rewarded: 'ca-app-pub-XXXXXXXXXXXXXXXX/REWARDED',
+  banner: 'ca-app-pub-6279186647593327/6183981885',
+  interstitial: 'ca-app-pub-6279186647593327/2133056232',
+  rewarded: 'ca-app-pub-6279186647593327/6810667844',
 );
 
 AdUnits get adUnits => kUseTestAds ? kTestAdUnits : kProductionAdUnits;
